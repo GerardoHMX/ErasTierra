@@ -1,55 +1,779 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="images/favicon.ico">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCRAPBOOK::LA HISTORIA DE LA TIERRA</title>
-    <meta name="author" content="Gerardo Huizar Castro">
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/btn.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
-    <script defer src="js/btn.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="images/favicon.ico">
+<meta name="author" content="Gerardo Huizar Castro">
+<title>Historia de nuestro planeta · Propuesta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=Literata:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{display:['Sora','system-ui','sans-serif'],sans:['Inter','system-ui','sans-serif']}}}}</script>
+<style>
+/* VOICE: un viaje documental para estudiantes: claro, emocionante, sin perder el dato.
+   IDEA: bajar por los estratos de la Tierra; cada era tiñe la pantalla con su color.
+   PICTURE: tus ilustraciones originales, realzadas, en capas que se mueven a distinta velocidad.
+   COLOUR and TYPE: un tono por era (magma, mar paleozoico, selva mesozoica, sabana cenozoica); Sora + Inter.
+   LAYOUT: portada a pantalla completa, capítulos alternos, mural horizontal fijado, mapa que cambia con el scroll. */
+:root{color-scheme:dark;--bg:#0e1022;--acc:#8fa8ff;--ink:#f3f1ec;--mut:#c9c4bb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;text-wrap:balance;line-height:1.08}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+.btn[aria-pressed=true]{background:var(--acc);color:#111}
+.fx{max-width:calc(100vw - 40px);display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:4px 10px;border-radius:999px;background:#ffffff14;border:1px dashed #ffffff40;color:var(--mut)}
+.fx svg{width:14px;height:14px}
+body.nofx .fx{display:none}
+/* NAV */
+#nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid #ffffff14}
+#nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#nav .links a{flex:none;color:var(--mut);text-decoration:none;padding:10px 12px;border-radius:999px;font-size:14px;min-height:44px;display:flex;align-items:center}
+#nav .links a.on{color:#111;background:var(--acc)}
+#prog{position:absolute;left:0;bottom:-1px;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--acc)}
+#where{position:fixed;left:16px;bottom:16px;z-index:40;display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:999px;background:color-mix(in srgb,var(--bg) 80%,#000);border:1px solid #ffffff22;font-size:14px;max-width:calc(100vw - 32px)}
+#where i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);flex:none}
+/* HERO */
+#hero{position:relative;height:100svh;min-height:560px;overflow:hidden}
+#hero .layer{position:absolute;inset:var(--navh,60px) 0 0 0;will-change:transform;overflow:hidden}
+.hblur{position:absolute;inset:-40px;background:url(img/hero-poster.webp) center/cover;filter:blur(28px) brightness(.5) saturate(1.2)}
+.scene{position:absolute;inset:0}
+.scene>img,.scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 25%;display:block}
+.scene>video{opacity:0;transition:opacity 1s}.scene.playing>video{opacity:1}
+@media(max-aspect-ratio:1/1){.scene>img,.scene>video{object-position:50% 14%}}
+#hero .shade{position:absolute;inset:auto 0 0 0;height:22%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+#hero .copy{position:absolute;inset:auto 0 6% 0;text-align:center;padding:0 20px}
+#hero h1{font-size:clamp(34px,6.2vw,84px);font-weight:800;margin:0 auto 18px;max-width:16ch;line-height:1.05;text-wrap:balance;overflow-wrap:normal;hyphens:none;text-shadow:0 4px 24px #000c,0 8px 40px #00c8ff55}
+#hero h1 .w{display:inline-block;white-space:nowrap}#hero h1 .w>span{display:inline-block}
+.cue{margin-top:6px;text-shadow:0 2px 8px #000;color:#fff;display:inline-flex;flex-direction:column;align-items:center;gap:8px;color:var(--mut);font-size:14px;text-decoration:none}
+.cue span{width:26px;height:42px;border:2px solid #ffffff88;border-radius:14px;position:relative}
+.cue span::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.6s infinite}
+@keyframes cue{to{transform:translateY(14px);opacity:0}}
+/* CAPÍTULOS */
+.sec-h{max-width:1240px;margin:0 auto;padding:110px max(5vw,16px) 30px}
+.sec-h h2{font-size:clamp(32px,4.6vw,52px);margin:12px 0 10px}
+.sec-h p{color:var(--mut);max-width:62ch;margin:0}
+.strata{display:block;width:100%;height:200px;margin-top:40px}
+.scn{position:relative;max-width:1240px;margin:0 auto;min-height:0;padding:9svh max(5vw,16px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.scn:nth-of-type(even) .stg{order:2}
+.scn .stg{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--bg);--f:18%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 var(--f),#000 calc(100% - var(--f)),#0000),linear-gradient(#0000,#000 var(--f),#000 calc(100% - var(--f)),#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 var(--f),#000 calc(100% - var(--f)),#0000),linear-gradient(#0000,#000 var(--f),#000 calc(100% - var(--f)),#0000);mask-composite:intersect}
+.scn .blur{display:none}
+.scn .full{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:lighten;will-change:transform}
+.scn .idx{display:inline-block;margin-bottom:10px;font:600 13px Inter,sans-serif;color:var(--mut);border:1px solid #ffffff26;padding:4px 12px;border-radius:999px}
+.scn .txtc{position:relative;z-index:2}
+.scn{align-items:start}.scn .stg{position:sticky;top:calc(var(--navh,64px) + 24px)}
+.scn .more{margin-top:14px;color:#d9d4ca;font-size:16px;line-height:1.65;white-space:pre-line}
+.scn h3{font-size:clamp(28px,3.4vw,46px);margin:0 0 14px;font-weight:800}
+.scn .lead{font-size:17px;color:#ece8df;margin:0}
+.word{display:inline-block;overflow:hidden;vertical-align:bottom}.word>span{display:inline-block}
+/* MURAL */
+#mural{position:relative;overflow:hidden;height:calc(100svh - var(--navh,64px));padding:10px 0 14px}
+#mtrack{display:flex;height:100%;width:max-content;padding:0 max(5vw,16px)}
+.panel{position:relative;flex:none;height:100%;width:calc((100svh - var(--navh,64px) - 24px - 100px) * var(--ar));display:flex;flex-direction:column}
+.thd{height:100px;flex:none;display:grid;grid-template-rows:32px 32px 36px}
+.thd .r{display:flex;min-width:0}
+.thd .c{flex:var(--n,1) 1 0;min-width:0;border:0;border-right:1px solid #0b0d1a66;border-bottom:1px solid #0b0d1a66;background:var(--c);color:var(--t);font:700 12px/1.1 Inter,sans-serif;padding:0 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.thd .c:hover{filter:brightness(1.08)}
+.thd .c:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.thd .span2{grid-row:1/3}
+.thd .r3 .c{font-size:13px}
+.pimg{position:relative;flex:1;overflow:hidden}
+.pimg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;cursor:pointer;z-index:2}
+.hot::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--c,#ff8c3a);border:3px solid #fff;box-shadow:0 2px 10px #000a}
+.hot::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid var(--c,#ff8c3a);animation:ping 2s infinite}
+@keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.hot .tip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);white-space:nowrap;background:#000d;color:#fff;font-size:13px;padding:4px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s}
+.hot:hover .tip,.hot:focus-visible .tip{opacity:1;transform:translate(-50%,-10px)}
+dialog{border:0;padding:0;border-radius:22px;max-width:min(640px,92vw);background:#16161c;color:var(--ink);box-shadow:0 40px 80px #000}
+dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+dialog img{width:100%;max-height:300px;object-fit:contain;background:#0b0b10}
+dialog .in{padding:22px 24px 26px}
+dialog dl{display:grid;gap:12px;margin:14px 0 0}dialog dt{font-weight:600;color:var(--acc)}dialog dd{margin:0;color:#ddd}
+/* PANGEA */
+#pangea .stage{min-height:100svh;max-width:1240px;margin:0 auto;padding:90px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.maps{position:relative;aspect-ratio:2400/1656;border-radius:22px;overflow:hidden;background:#0c2a42;box-shadow:0 30px 60px -24px #000c,inset 0 0 0 1px #ffffff1a;container-type:inline-size}
+.mapf{position:absolute;inset:0;margin:0;opacity:0;will-change:transform,opacity}
+.mapf img{width:100%;height:100%;object-fit:cover;display:block}
+.grat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;font:700 clamp(10px,2.1cqw,22px)/1 Sora,sans-serif;color:#0d2c47;-webkit-text-stroke:3px #fff7e6;paint-order:stroke fill;text-shadow:0 1px 4px #0005}
+.lb.big{font-size:clamp(14px,4.2cqw,44px);font-weight:800;color:#0d2c47;-webkit-text-stroke:5px #fff7e6}
+.lb.sea{-webkit-text-stroke:0}
+.lb.sea{font:italic 500 clamp(10px,1.9cqw,20px)/1 Inter,sans-serif;color:#a9dbe6;text-shadow:0 1px 6px #021018}
+.eq{position:absolute;left:1.5%;top:50%;transform:translateY(-130%);font:500 clamp(9px,1.4cqw,14px) Inter,sans-serif;color:#ffd58a}
+.tl{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tl button{flex:1 1 80px;min-height:44px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff0d;color:var(--mut);font:600 13px Inter,sans-serif;cursor:pointer}
+.tl button.on{background:var(--acc);color:#111;border-color:transparent}
+#pinfo h3{font-size:clamp(30px,3.6vw,46px);margin:6px 0 4px}
+#pinfo ul{padding-left:20px;margin:6px 0 14px;color:#e2ded5}#pinfo li{margin:4px 0}
+#pinfo h4{margin:14px 0 0;font:600 15px Inter,sans-serif;color:var(--acc)}
+/* ESCALA */
+.scale{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.crumb{position:sticky;top:var(--navh,64px);z-index:20;margin:0 auto 18px;max-width:1240px;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff14;font:600 14px Inter,sans-serif;min-height:52px}
+.crumb .k{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--c);color:var(--t);border-radius:4px;transition:background .4s}
+.crumb .k small{font-weight:500;opacity:.8}
+.crumb .sep2{color:var(--mut)}
+.gtab{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 60px;display:grid;grid-template-columns:136px 176px 150px minmax(0,1fr);position:relative}
+.gtab .cc{position:relative;border-right:1px solid #0b0d1a88;border-bottom:1px solid #0b0d1a88;background:var(--c);color:var(--t);min-width:0}
+.gtab .cc .stk{z-index:2;position:sticky;top:calc(var(--navh,64px) + 68px);display:block;padding:14px 8px;font:800 14px/1.2 Sora,sans-serif;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:none}
+.gtab .cc .stk small{display:block;font:600 12px/1.3 Inter,sans-serif;opacity:.85;margin-top:4px}
+.gtab .cc.on{box-shadow:inset 0 0 0 3px #fff}
+.gtab .strata{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.18;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,#000 0 1px,#0000 1px 9px),repeating-linear-gradient(90deg,#0000 0 60px,#0003 60px 61px);background-size:100% 300px}
+.gtab .inf{position:relative;overflow:hidden;padding:clamp(18px,2.4vw,30px);border-bottom:1px solid #ffffff14;background:color-mix(in srgb,var(--bg) 92%,#fff 3%);min-width:0}
+.gtab .inf.head{background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.gtab .gh{position:absolute;right:-1%;top:50%;z-index:0;font:800 clamp(56px,8vw,120px)/1 Sora,sans-serif;color:transparent;-webkit-text-stroke:1.2px color-mix(in srgb,var(--c) 22%,transparent);opacity:.8;white-space:nowrap;pointer-events:none;will-change:transform}
+.gtab .ib{position:relative;z-index:1}
+.gtab .ib .tag{display:inline-flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;color:var(--mut)}
+.gtab .ib .tag i{width:12px;height:12px;border-radius:2px;background:var(--c)}
+.gtab .ib h3{margin:6px 0 2px;font-size:clamp(24px,2.6vw,34px)}
+.gtab .ib .rng{margin:0 0 12px;color:#e9e4da;font-weight:500}
+.gfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px 26px}
+.gfields b{display:block;color:var(--acc);font-weight:600;font-size:14px}
+.gfields p{margin:2px 0 0;color:#ddd8cf;font-size:15px}
+.eps2{display:grid;gap:12px;margin-top:6px}
+.eps2>div{padding-left:14px;border-left:2px solid #ffffff22;font-size:15px;color:#ddd8cf}
+.eps2 b{color:#fff}.eps2 .iv{color:var(--mut);font-weight:500}
+.eps2 small{display:block;color:var(--mut);margin-top:3px;font-size:13px}
+@media(max-width:820px){.gtab{grid-template-columns:30px 30px minmax(0,1fr);padding:0 10px 40px}.gtab .cc.p{display:none}.gtab .inf.p{grid-column:3!important}.gtab .cc .stk{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 4px;font-size:12px}.gtab .cc .stk small{display:none}.crumb{font-size:12px}.gtab .gh{font-size:48px}}
+
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.mes b{display:block;font-size:13px;margin-bottom:6px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.dias i{aspect-ratio:1;border-radius:3px}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-top:16px;font-size:14px}.leg>div{padding:12px 14px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:12px}.leg b{display:flex;gap:8px;align-items:center;margin-bottom:4px}.leg i{width:14px;height:14px;border-radius:4px;flex:none}.leg p{margin:0;color:#d6d1c7;font-size:13.5px}
+.calx{margin-top:18px;padding:18px 20px;border-radius:16px;background:#ffffff0c;border:1px solid #ffffff1a;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-items:start}
+.calx p{margin:0;color:#e4dfd6}.eqv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.eqv div{padding:10px 12px;border-radius:10px;background:#00000033;text-align:center}.eqv b{display:block;font:800 18px Sora,sans-serif;color:var(--acc)}.eqv span{font-size:13px;color:var(--mut)}
+.bk-head{margin-top:70px}
+.bk-track{position:relative;margin-top:10px}
+.bk-stage{position:sticky;top:var(--navh,64px);height:calc(100svh - var(--navh,64px));display:grid;place-items:center;overflow:hidden}
+.bk-bg{position:absolute;inset:0;pointer-events:none}
+.bk-bg span{position:absolute;font:800 clamp(60px,9vw,140px)/1 Literata,serif;color:transparent;-webkit-text-stroke:1px #ffffff14;white-space:nowrap}
+.bk-steps{margin-top:calc(-1 * (100svh - var(--navh,64px)));pointer-events:none}.bk-steps div{height:85svh}
+.book{position:relative;width:min(1040px,92vw);aspect-ratio:2.15;max-height:calc(100svh - var(--navh,64px) - 170px);display:grid;grid-template-columns:1fr 1fr;perspective:2200px;filter:drop-shadow(0 40px 60px #000a);transform:rotateX(6deg);transform-style:preserve-3d}
+.book::before,.book::after{content:"";position:absolute;top:6px;bottom:-6px;width:var(--sw,8px);background:repeating-linear-gradient(90deg,#e8dcc0 0 1px,#cdbf9f 1px 2px);z-index:-1}
+.book::before{left:calc(-1 * var(--sl,4px));width:var(--sl,4px);border-radius:4px 0 0 4px}.book::after{right:calc(-1 * var(--sr,14px));width:var(--sr,14px);border-radius:0 4px 4px 0}
+.pg{position:relative;background:linear-gradient(90deg,#f6efdd,#efe5cc);color:#2c2417;padding:clamp(16px,3.2%,38px);overflow:hidden;font:400 clamp(12px,1.25vw,15.5px)/1.5 Literata,serif}
+.pg.left{border-radius:10px 0 0 10px;background:linear-gradient(90deg,#efe5cc,#f6efdd 12%,#f3ead6 88%,#ddd0b2)}
+.pg.right{border-radius:0 10px 10px 0;background:linear-gradient(90deg,#d8caa9,#f3ead6 10%,#f6efdd 90%,#efe5cc)}
+.pg h4{font:700 clamp(20px,2.4vw,32px)/1.1 Literata,serif;margin:0}
+.pg .pn{font:600 clamp(11px,1vw,13px) Inter,sans-serif;letter-spacing:.02em;color:#7a6a4d}
+.pg .ft{position:absolute;bottom:10px;font:italic 400 12px Literata,serif;color:#8b7b5c}.pg.left .ft{left:22px}.pg.right .ft{right:22px}
+.pg .rib{position:absolute;top:0;right:clamp(14px,5%,40px);width:22px;height:64px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.pg .big{font:700 clamp(28px,3.6vw,48px)/1 Literata,serif;margin:0;color:var(--c2,#2c2417)}
+.pg ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.pg li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:baseline}.pg li i{width:10px;height:10px;border-radius:2px;background:var(--c);transform:translateY(1px)}.pg li em{font-style:normal;color:#7a6a4d;font-size:.9em;white-space:nowrap}
+.pg .ev{margin-top:10px;padding:8px 10px;border-left:3px solid #b23a2a;background:#b23a2a10}
+.pg .ev b{color:#8d2a1d}
+.mb{display:flex;height:12px;margin-top:14px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px #0002}.mb span{flex:var(--w) 1 0;background:var(--c);opacity:.35}.mb span.on{opacity:1}
+.lines{display:grid;gap:2px;margin-top:6px}.lines i{display:block;height:4px;border-radius:2px;background:#cbbd9c;position:relative}.lines i.hl{background:#b23a2a}
+.lines i.hl{height:14px;display:flex;align-items:center}.lines i b{font:700 10px Inter,sans-serif;color:#fff;white-space:nowrap;padding-left:8px;overflow:hidden;text-overflow:ellipsis}
+.letters{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:8px}.letters i{aspect-ratio:.7;border-radius:2px;background:#cbbd9c;display:grid;place-items:center;font:700 10px Inter,sans-serif;color:#fff}.letters i.n{background:#d98b3a}.letters i.s{background:#b23a2a}.letters i.x{background:#2c2417}
+.leaf{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;background:linear-gradient(90deg,#d8caa9,#f6efdd 30%,#efe5cc);border-radius:0 10px 10px 0;opacity:0;pointer-events:none;box-shadow:-20px 0 40px #0003}
+.leaf.fwd{animation:turnF .7s cubic-bezier(.4,.1,.3,1)}.leaf.back{animation:turnB .7s cubic-bezier(.4,.1,.3,1)}
+@keyframes turnF{0%{opacity:1;transform:rotateY(0)}100%{opacity:1;transform:rotateY(-180deg)}}
+@keyframes turnB{0%{opacity:1;transform:rotateY(-180deg)}100%{opacity:1;transform:rotateY(0)}}
+.pg .in{transition:opacity .25s;height:100%;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px}
+.pg .in>*{margin-top:0!important;margin-bottom:0}
+.pg.right .in{justify-content:center;gap:12px}
+.pg .in .lines{flex:0 1 auto}.book.swap .pg .in{opacity:0}
+.bk-meter{position:absolute;right:max(4vw,16px);bottom:18px;display:flex;align-items:baseline;gap:8px;color:var(--mut);font:600 13px Inter,sans-serif}
+.bk-meter b{font:800 34px Sora,sans-serif;color:#fff;font-variant-numeric:tabular-nums;min-width:3.4ch;text-align:right}
+.bk-prog{position:absolute;left:0;right:0;bottom:-8px;height:3px;background:#ffffff1a;width:200px}.bk-prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
+@media(max-width:700px){.book{grid-template-columns:1fr;aspect-ratio:auto;height:calc(100svh - var(--navh,64px) - 110px);transform:none}.pg.left{display:none}.pg.right{border-radius:10px}.pg .lhead{display:block!important}.leaf{left:0;width:100%}}
+@media(max-width:700px){.bk-meter>span:first-child{display:none}.bk-meter b{font-size:26px}}
+.pg .lhead{display:none;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #0002}
+.zoom{margin-top:34px}.zoom h4{margin:0 0 4px;font:800 clamp(20px,2.4vw,26px) Sora,sans-serif}.zoom .sub{margin:0 0 14px;color:var(--mut)}
+.zbar{position:relative;height:46px;border-radius:8px;overflow:visible;display:flex;margin:90px 0 8px}
+.zbar .seg{height:100%;flex:var(--w) 1 0;background:var(--c)}
+.zbar .seg:first-child{border-radius:8px 0 0 8px}.zbar .seg:last-child{border-radius:0 8px 8px 0}
+.zbar .mk{position:absolute;top:-26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.zbar .mk b{width:24px;height:24px;border-radius:50%;background:#fff;color:#111;font:800 12px/24px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px #0008}
+.zbar .mk i{width:2px;height:50px;background:#fff;position:relative;z-index:1}.zbar .mk b{position:relative;z-index:2}
+.zax{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.zl{display:grid;gap:8px;margin-top:14px}
+.zl div{display:grid;grid-template-columns:28px minmax(120px,190px) minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 14px;border-radius:12px;background:#ffffff0a}
+.zl .n{width:24px;height:24px;border-radius:50%;background:#fff;color:#111;font:800 12px/24px Inter,sans-serif;text-align:center}
+.zl time{font:700 15px Inter,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.zl small{display:block;color:var(--mut);font-size:13px}
+@media(max-width:600px){.zl div{grid-template-columns:28px minmax(0,1fr)}.zl time{grid-column:2}.zl span{grid-column:2}}
+/* FÓSILES */
+.fgrid{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{perspective:1200px;height:420px}
+.card .inner{position:relative;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;overflow:hidden;background:#ffffff0d;border:1px solid #ffffff1c;display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg);padding:20px;overflow:auto;gap:10px;font-size:14px}
+.face .ph{height:200px;background:#0b0b10;overflow:hidden;display:block;width:100%;border:0;padding:0;cursor:zoom-in}.face .ph img{width:100%;height:100%;object-fit:contain;transition:transform .6s}
+.card:hover .ph img{transform:scale(1.08)}
+.face .bd{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.chips{max-width:1240px;margin:0 auto 22px;padding:0 max(5vw,16px);display:flex;gap:8px;flex-wrap:wrap}
+/* EFECTOS */
+.cmp{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#000}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .after{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 12px #000}
+.cmp input{position:absolute;inset:auto 0 0 0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .tag{position:absolute;top:12px;padding:4px 10px;border-radius:8px;background:#000b;font-size:13px}
+.vid{border-radius:18px;overflow:hidden;background:#000}.vid video{display:block;width:100%;height:auto}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.fxc{padding:20px;border-radius:18px;background:#ffffff0b;border:1px solid #ffffff1a;display:flex;flex-direction:column;gap:8px}
+.fxc h3{margin:0;font-size:18px}.fxc p{margin:0;color:var(--mut);font-size:15px}
+.fxc a{margin-top:auto;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
+footer{padding:60px max(5vw,16px) 100px;text-align:center;color:var(--mut);font-size:14px}
+footer img{height:22px;margin-left:3px;vertical-align:text-bottom}
+@media(max-width:820px){
+ #pangea .stage{grid-template-columns:minmax(0,1fr)}
+ .scn{grid-template-columns:minmax(0,1fr);min-height:0;padding:5svh 16px;gap:20px}.scn:nth-of-type(even) .stg{order:0}.scn .stg{position:relative;top:0}
+ .row{height:44px}.seg{font-size:11px;padding:0 3px}
+ #where{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.hot::after,.cue span::after{animation:none}.card .inner{transition:none}}
+</style>
 </head>
-
 <body>
-    <main>
-        <div class="texto">
-            <h1>Historia de nuestro planeta</h1>        
-            <h2>IES Torre Almenara 4º ESO</h2>
-            <h2>Curso: 2024-2025</h2>
-            <h2>Profesor: Pablo Gilabert Bautista</h2>
-            <h2>Alumno: Gerardo Huizar Castro</h2>            
-        </div>        
-    </main>
 
-    <div class="floating-button" id="floatingButton">
-        <i class="fas fa-list"></i>
-    </div>
-    <ul class="option-list" id="optionList">
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="erasTierra.html">Eras de la Tierra</a></li>
-        <li><a href="evolucionDeLaVida.html">Evolución de la vida</a></li>
-        <li><a href="pangeaTiempoGeologico.html">Pangea en el tiempo geológico</a></li>
-        <li><a href="escalaTiempoGeologico.html">Escala estándar del tiempo geológico</a></li>
-        <li><a href="erasFosiles.html">Descubrimientos fósiles y la historia de la Tierra</a></li>
-    </ul>
+<header id="nav">
+ <div class="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2.5">
+  <a href="#hero" class="flex-none font-display text-[15px] font-bold no-underline" style="color:var(--ink)">Historia de la Tierra</a>
+  <nav class="links flex-1" aria-label="Secciones">
+   <a href="#eras">Eras de la Tierra</a><a href="#vida">Evolución de la vida</a><a href="#pangea">Pangea</a><a href="#escala">Escala del tiempo</a><a href="#fosiles">Fósiles</a><a href="#efectos">Efectos</a>
+  </nav>
+  <button id="fxToggle" class="btn hidden flex-none text-sm sm:inline-flex" aria-pressed="true">Notas de efectos</button>
+ </div>
+ <div id="prog"></div>
+</header>
 
-    <p class="license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-        <a property="dct:title" rel="cc:attributionURL" href="https://gerardohmx.github.io/ErasTierra">Realizado</a>
-        por
-        <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a> 
-        es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" >                    
-            <img
-                style="height:22px!important;margin-left:3px;vertical-align:text-bottom;"
-                src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt="">
-            <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;"
-                src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt="">
-            <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;"
-                src="https://mirrors.creativecommons.org/presskit/icons/nc.svg?ref=chooser-v1" alt="">
-            <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;"
-                src="https://mirrors.creativecommons.org/presskit/icons/sa.svg?ref=chooser-v1" alt="">
-        </a>
-    </p> 
+<div id="where" aria-live="polite"><i></i><span id="whereTxt">Inicio</span></div>
+
+<!-- PORTADA -->
+<section id="hero" aria-label="Portada">
+ <div class="layer bg" data-speed="0.12"><div class="hblur" aria-hidden="true"></div><div class="scene" id="scene">
+  <img src="img/hero-poster.webp" alt="Isla prehistórica con dinosaurios, volcán y fondo marino con amonites y peces">
+  <video id="heroVid" muted loop playsinline preload="auto" poster="img/hero-poster.webp" aria-hidden="true">
+   <source src="img/hero-854.mp4" type="video/mp4" media="(max-width: 820px)">
+   <source src="img/hero-1280.mp4" type="video/mp4">
+  </video>
+ </div></div>
+ <div class="shade"></div>
+ <div class="copy">
+  <h1 class="split">Historia de nuestro planeta</h1>
+  <a class="cue" href="#eras"><span></span>Desliza para viajar en el tiempo</a>
+  <div class="mt-4"><span class="fx">Efecto: video en bucle tipo GIF (Google Flow) + parallax + título letra a letra</span></div>
+ </div>
+</section>
+
+<!-- ERAS -->
+<section id="eras" aria-labelledby="erasT">
+ <div class="sec-h">
+  <span class="fx">Efecto: imagen y texto lado a lado · fondo desenfocado con parallax · el color cambia en cada era · revelado de títulos</span>
+  <h2 id="erasT">Eras de la Tierra</h2>
+  <p>Baja con el scroll: cada eón y cada era cambia el color de la pantalla. La imagen se queda a la vista mientras lees cada explicación.</p>
+ </div>
+ <div id="chapters"></div>
+</section>
+
+<!-- EVOLUCIÓN -->
+<section id="vida" aria-labelledby="vidaT">
+ <div class="sec-h">
+  <span class="fx">Efecto: mural continuo en paneles verticales, fijado y recorrido de lado con el scroll · puntos que laten</span>
+  <h2 id="vidaT">Evolución de la vida</h2>
+  <p>El mural avanza de lado mientras bajas. Toca los puntos de colores para ver cada ser vivo, y los nombres para ver el clima, la tectónica y un dato curioso del periodo.</p>
+ </div>
+ <div id="mural"><div id="mtrack"></div></div>
+</section>
+
+<!-- PANGEA -->
+<section id="pangea" aria-labelledby="pangeaT">
+ <div class="stage">
+  <div>
+   <span class="fx">Efecto: sección fijada; el scroll cambia de periodo y funde los mapas</span>
+   <h2 id="pangeaT" class="mt-3 text-[clamp(28px,3.6vw,44px)] font-bold">Pangea en el tiempo geológico</h2>
+   <div class="maps mt-4" id="maps"></div>
+   <div class="tl" id="ptl" role="group" aria-label="Periodos"></div>
+  </div>
+  <div id="pinfo" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- ESCALA -->
+<section id="escala" aria-labelledby="escalaT">
+ <div class="sec-h">
+  <span class="fx">Efecto: tabla vertical con nombres fijos al recorrer · barra de ubicación · nombres gigantes y estratos con parallax</span>
+  <h2 id="escalaT">Escala estándar del tiempo geológico</h2>
+  <p id="scaleNote">Baja para avanzar en el tiempo, de lo más antiguo al presente. La barra superior y las columnas de la izquierda te dicen siempre en qué eón, era y periodo estás.</p>
+ </div>
+ <div>
+ <div class="crumb" id="crumb" aria-live="polite"></div>
+ <div class="gtab" id="gtab"></div>
+ </div>
+ <div class="scale">
+  <h3 class="mt-16 text-[clamp(24px,3vw,34px)] font-bold">Escala global estándar del tiempo geológico como calendario</h3>
+  <div class="calx"><p><b>¿Cómo se lee?</b> Imagina que toda la historia de la Tierra, unos 4.567 millones de años, cupiera en un solo año. El <b>1 de enero</b> se forma la Tierra y la <b>medianoche del 31 de diciembre</b> es hoy. Cada cuadrito del calendario es un día y su color indica la era.</p>
+   <div class="eqv"><div><b>1 día</b><span>≈ 12,5 millones de años</span></div><div><b>1 hora</b><span>≈ 521.000 años</span></div><div><b>1 minuto</b><span>≈ 8.700 años</span></div><div><b>1 segundo</b><span>≈ 145 años</span></div></div></div>
+  <div class="leg" id="leg"></div>
+  <div class="cal" id="cal"></div>
+  <div class="bk-head"><h3 class="text-[clamp(24px,3vw,34px)] font-bold">La Tierra como un libro de 1.000 páginas</h3>
+   <p style="color:var(--mut);max-width:64ch;margin:6px 0 0">Si la historia de la Tierra fuera un libro de 1.000 páginas, cada página contaría unos <b style="color:#fff">4,6 millones de años</b>. Baja para pasar las páginas.</p></div>
+ </div>
+ <div class="bk-track" id="bkTrack">
+  <div class="bk-stage">
+   <div class="bk-bg" id="bkBg" aria-hidden="true"></div>
+   <div class="book" id="book"><div class="pg left"><div class="in" id="pgL"></div></div><div class="pg right"><div class="in" id="pgR"></div></div><div class="leaf" id="leaf"></div></div>
+   <div class="bk-meter" aria-live="polite"><span>Página</span><b id="pgNum">0</b><span>de 1.000</span><div class="bk-prog"><i id="bkProg"></i></div></div>
+  </div>
+  <div class="bk-steps" id="bkSteps"></div>
+ </div>
+</section>
+
+<!-- FÓSILES -->
+<section id="fosiles" aria-labelledby="fosT">
+ <div class="sec-h">
+  <span class="fx">Efecto: tarjetas que aparecen en cascada · zoom al pasar · giro 3D para ver la ficha</span>
+  <h2 id="fosT">Descubrimientos fósiles y la historia de la Tierra</h2>
+  <p>Filtra por era y gira cada tarjeta para ver dónde se encontró, cómo se fosilizó y cómo se dató.</p>
+ </div>
+ <div class="chips" id="fchips" role="group" aria-label="Filtrar por era"></div>
+ <div class="fgrid" id="fgrid"></div>
+</section>
+
+<!-- EFECTOS -->
+<section id="efectos" aria-labelledby="efT">
+ <div class="sec-h">
+  <h2 id="efT">Imágenes mejoradas y catálogo de efectos</h2>
+  <p>Las imágenes de esta propuesta son tus originales con más contraste, nitidez y color, en formato WebP (pasan de 51 MB a unos 9 MB). Arrastra para comparar.</p>
+ </div>
+ <div class="mx-auto grid max-w-[1240px] gap-5 px-[max(5vw,16px)] md:grid-cols-2">
+  <div class="cmp" style="--x:50%"><img src="img/orig_portada.webp" alt="Portada original"><img class="after" src="img/portada-hd.webp" alt="Portada mejorada"><span class="tag" style="left:12px">Original</span><span class="tag" style="right:12px">Mejorada</span><div class="bar"></div><input type="range" min="0" max="100" value="50" aria-label="Comparar portada original y mejorada"></div>
+  <div class="cmp" style="--x:50%"><img src="img/orig_periodoJurasico.webp" alt="Jurásico original"><img class="after" src="img/periodoJurasico.webp" alt="Jurásico mejorado"><span class="tag" style="left:12px">Original</span><span class="tag" style="right:12px">Mejorada</span><div class="bar"></div><input type="range" min="0" max="100" value="50" aria-label="Comparar imagen del Jurásico original y mejorada"></div>
+ </div>
+ <div class="mx-auto max-w-[1240px] px-[max(5vw,16px)]">
+  <h3 class="mb-2 mt-14 text-2xl font-bold">Clips animados tipo GIF hechos con tus imágenes</h3>
+  <p class="mb-5 max-w-[62ch]" style="color:var(--mut)">Se reproducen solos y en bucle, como un GIF, pero en MP4 (mucho más ligero). Sirven para explicar procesos.</p>
+  <div class="grid gap-5 md:grid-cols-3">
+   <figure class="m-0"><div class="vid"><video src="img/anim-pangea.mp4" muted loop playsinline autoplay aria-label="Animación: los mapas tectónicos del Pérmico al actual"></video></div><figcaption class="mt-2 text-sm" style="color:var(--mut)">Separación de Pangea: tus 5 mapas tectónicos fundidos en secuencia.</figcaption></figure>
+   <figure class="m-0"><div class="vid"><video src="img/anim-chicxulub.mp4" muted loop playsinline autoplay aria-label="Animación del impacto de Chicxulub"></video></div><figcaption class="mt-2 text-sm" style="color:var(--mut)">Chicxulub: acercamiento pulsante para dar dramatismo al impacto.</figcaption></figure>
+   <figure class="m-0"><div class="vid"><video src="img/anim-trex.mp4" muted loop playsinline autoplay aria-label="Recorrido lento sobre el fósil de Tyrannosaurus"></video></div><figcaption class="mt-2 text-sm" style="color:var(--mut)">Fósil de Tyrannosaurus: recorrido lento tipo documental.</figcaption></figure>
+  </div>
+  <h3 class="mb-5 mt-14 text-2xl font-bold">Efectos usados en esta propuesta</h3>
+  <div class="fxgrid" id="fxgrid"></div>
+ </div>
+</section>
+
+<footer>
+ <p><a href="https://gerardohmx.github.io/ErasTierra">Realizado</a> por <a href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a> es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener noreferrer">CC BY-NC-SA 4.0</a></p>
+ <p class="mt-2">Propuesta de rediseño · HTML, CSS, JavaScript, Tailwind CSS y GSAP ScrollTrigger</p>
+</footer>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="px-6 pb-6"><button class="btn" id="dlgClose">Cerrar</button></div></dialog>
+
+<script src="js/datos-rediseno.js"></script>
+<script src="js/mural-rediseno.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const D = window.DATA, M = window.MURAL;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasG = !!window.gsap && !!window.ScrollTrigger;
+if (hasG) gsap.registerPlugin(ScrollTrigger);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img = p => 'img/' + String(p).replace(/^images\//, '').replace(/\.(png|jpe?g)$/i, '.webp');
+const txt = s => String(s ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+const num = s => parseFloat(String(s).replace('~', '').replace(',', '.'));
+const words = t => esc(t).split(' ').map(w => `<span class="word"><span>${w}</span></span>`).join(' ');
+
+/* Paletas por grupo de eras */
+const PAL = {
+ cosmos: { bg: '#0e1022', acc: '#8fa8ff', strata: ['#1b1f44', '#272c5e', '#3a3f80', '#8fa8ff'] },
+ pre:    { bg: '#26110c', acc: '#ff7a45', strata: ['#3b160c', '#5c1f0e', '#8a2d10', '#ff7a45'] },
+ pal:    { bg: '#0b2629', acc: '#45d6c4', strata: ['#103539', '#16504f', '#1f6e66', '#45d6c4'] },
+ mes:    { bg: '#132416', acc: '#a5d867', strata: ['#1b3420', '#28492b', '#3d6a36', '#a5d867'] },
+ ceno:   { bg: '#2a2115', acc: '#f2b84b', strata: ['#3a2d1a', '#57401f', '#7d5a25', '#f2b84b'] }
+};
+const grp = i => i < 4 ? 'cosmos' : i < 8 ? 'pre' : i < 16 ? 'pal' : i < 20 ? 'mes' : 'ceno';
+const NEWERA = new Set([4, 8, 16, 20]);
+const setTheme = k => {
+ const p = PAL[k];
+ if (hasG && !reduce) gsap.to(document.documentElement, { '--bg': p.bg, '--acc': p.acc, duration: .9, ease: 'power2.out' });
+ else { document.documentElement.style.setProperty('--bg', p.bg); document.documentElement.style.setProperty('--acc', p.acc); }
+};
+const where = t => { $('#whereTxt').textContent = t; };
+
+/* Estratos SVG */
+const strataSVG = k => {
+ const c = PAL[k].strata;
+ const wave = (y, a, f, ph) => { let d = `M0 ${y}`; for (let x = 0; x <= 1440; x += 40) d += ` L${x} ${(y + Math.sin(x / f + ph) * a).toFixed(1)}`; return d + ' V200 H0Z'; };
+ return `<svg class="strata" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">${c.map((col, i) => `<path class="st" data-i="${i}" fill="${col}" d="${wave(40 + i * 38, 10 + i * 3, 90 + i * 30, i)}"/>`).join('')}</svg>`;
+};
+
+/* ===== 1. ERAS (infoCards) ===== */
+$('#chapters').innerHTML = D.infoCards.map((c, i) => {
+ const g = grp(i), more = c.detalle ? `<div class="more">${esc(txt(c.detalle))}</div>` : '';
+ const src = img(c.image);
+ return `${NEWERA.has(i) ? strataSVG(g) : ''}<article class="scn ch" data-g="${g}" data-t="${esc(c.title)}">
+  <div class="stg"><div class="blur" style="background-image:url('${src}')"></div><img class="full" src="${src}" alt="${esc(c.title)}" loading="lazy"></div>
+  <div class="txtc"><span class="idx">${i + 1} / ${D.infoCards.length}</span><h3>${words(c.title)}</h3><p class="lead">${esc(c.description)}</p>${more}</div></article>`;
+}).join('');
+
+/* ===== 2. MURAL (Evolución de la vida) ===== */
+const H = D.historiaGeologica;
+/* Las 11 imágenes son trozos de un único mural continuo: van pegadas, en vertical y a su proporción original */
+const MAR = { precambrico: [457, 997], cambrico: [443, 994], devonico: [477, 993], carbonifero: [490, 994], permico: [456, 994], jurasico: [472, 995], cretaceo: [436, 993], paleogeno: [452, 996], paleozoico: [473, 994], neogeno: [477, 995], cuaternario: [479, 997] };
+/* Colores oficiales (ICS) para los nombres de cada etapa */
+/* Cabecera en forma de tabla, como el mural original: fila de eón, de era y de periodos (celdas sin nombre = continuación) */
+const PCOL = { hadeano: '#AE027E', arcaico: '#F0047F', proterozoico: '#F73563', cambrico: '#7FA056', ordovicico: '#009270', silurico: '#B3E1B6', devonico: '#CB8C37', carbonifero: '#67A599', permico: '#F04028', triasico: '#812B92', jurasico: '#34B2C9', cretaceo: '#7FC64E', paleogeno: '#FD9A52', neogeno: '#FFE619', cuaternario: '#F9F97F' };
+const ERA = { cambrico: 'paleozoica', ordovicico: 'paleozoica', silurico: 'paleozoica', devonico: 'paleozoica', carbonifero: 'paleozoica', permico: 'paleozoica', triasico: 'mesozoica', jurasico: 'mesozoica', cretaceo: 'mesozoica', paleogeno: 'cenozoica', neogeno: 'cenozoica', cuaternario: 'cenozoica' };
+const ECOL = { paleozoica: '#99C08D', mesozoica: '#67C5CA', cenozoica: '#F2F91D', fanerozoico: '#9AD9DD', precambrico: '#F74370' };
+/* [texto, clave] por panel, en el mismo orden y con los mismos nombres que evolucionDeLaVida.html */
+const MT = [
+ { eon: 'Eón Precámbrico', per: [['Hadeano', 'hadeano'], ['Arcaico', 'arcaico'], ['Proterozoico', 'proterozoico']] },
+ { per: [['Cámbrico', 'cambrico'], ['Ordovícico', 'ordovicico'], ['Silúrico', 'silurico']] },
+ { era: 'Era Paleozoica', per: [['', 'devonico'], ['Devónico', 'devonico'], ['', 'devonico'], ['', 'carbonifero']] },
+ { per: [['Carbonífero', 'carbonifero'], ['', 'carbonifero'], ['', 'permico']] },
+ { per: [['Permíco', 'permico'], ['', 'triasico'], ['Triásico', 'triasico']] },
+ { era: 'Era Mesozoica', per: [['', 'triasico'], ['Jurásico', 'jurasico'], ['', 'cretaceo']] },
+ { eon: 'Eón Fanerozoico', per: [['Cretácico', 'cretaceo']] },
+ { per: [['', 'cretaceo'], ['', 'paleogeno']] },
+ { per: [['Paleógeno', 'paleogeno'], ['', 'paleogeno'], ['', 'neogeno']] },
+ { era: 'Era Cenozoica', per: [['Neógeno', 'neogeno']] },
+ { per: [['', 'neogeno'], ['Cuaternario', 'cuaternario']] }
+];
+const mink = c => { const v = parseInt(c.slice(1), 16); return ((v >> 16) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) > 140 ? '#111' : '#fff'; };
+const cell = (txt, key, c, n, cls = '') => `<button class="c ${cls}" data-info="${key}" style="--c:${c};--t:${mink(c)};--n:${n}" aria-label="${esc(txt || (H[key] && H[key].titulo) || key)}">${esc(txt)}</button>`;
+const thead = (t, i) => {
+ const pre = i === 0;
+ const eon = pre ? cell(t.eon, 'precambrico', ECOL.precambrico, 1, 'span2') : `<div class="r">${cell(t.eon || '', 'fanerozoico', ECOL.fanerozoico, 1)}</div>`;
+ let era = '';
+ if (!pre) { const g = []; t.per.forEach(([, k]) => { const e = ERA[k]; if (g.length && g[g.length - 1][0] === e) g[g.length - 1][1]++; else g.push([e, 1]); });
+  era = `<div class="r">${g.map(([e, n]) => cell(t.era && t.era.toLowerCase().includes(e.slice(0, 5)) ? t.era : '', e, ECOL[e], n)).join('')}</div>`; }
+ const per = `<div class="r r3">${t.per.map(([x, k]) => cell(x, k, PCOL[k], 1)).join('')}</div>`;
+ return `<div class="thd">${eon}${era}${per}</div>`;
+};
+$('#mtrack').innerHTML = M.map((p, i) => { const [w, h] = MAR[p.bg] || [470, 1000]; return `<div class="panel" style="--ar:${(w / h).toFixed(4)}">
+ ${thead(MT[i], i)}
+ <div class="pimg"><img src="img/mural-${p.bg}.webp" alt="" loading="lazy">
+ ${p.pts.map(pt => H[pt.k] ? `<button class="hot" style="top:${pt.top};left:${pt.left};--c:${pt.bg || '#ff8c3a'}" data-hot="${pt.k}" aria-label="${esc(H[pt.k].titulo)}"><span class="tip">${esc(H[pt.k].titulo)}</span></button>` : '').join('')}
+ </div></div>`; }).join('');
+const dlg = $('#dlg');
+const openDlg = html => { $('#dlgBody').innerHTML = html; dlg.showModal(); };
+$('#dlgClose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+const FIELDS = [['periodo', 'Periodo'], ['duracion', 'Duración'], ['clima', 'Clima'], ['tectonica', 'Tectónica'], ['biota', 'Biota'], ['datoCurioso', 'Dato curioso'], ['descripcion', 'Descripción']];
+$('#mtrack').addEventListener('click', e => {
+ const h = e.target.closest('[data-hot]'), l = e.target.closest('[data-info]');
+ const k = h ? h.dataset.hot : l ? l.dataset.info : null; if (!k || !H[k]) return;
+ const d = H[k];
+ openDlg(`${d.imagen ? `<img src="${img(d.imagen)}" alt="${esc(d.titulo)}">` : ''}<div class="in"><h3 class="text-2xl font-bold">${esc(d.titulo)}</h3><dl>${FIELDS.filter(([f]) => d[f]).map(([f, n]) => `<div><dt>${n}</dt><dd>${esc(d[f])}</dd></div>`).join('')}</dl></div>`);
+});
+
+/* ===== 3. PANGEA ===== */
+const P = D.pangeaSeparation;
+/* Rótulos de cada mapa: [texto, x %, y %, tipo] sobre el mapa original; se ajustan al margen del nuevo mapa */
+const LBL = {
+ permico: [['Pangea', 40, 48, 'big'], ['Panthalassa', 12, 40, 'sea'], ['Tetis', 66, 57, 'sea']],
+ triasico: [['Laurasia', 52, 22], ['Gondwana', 36, 64], ['Tetis', 70, 50, 'sea'], ['Panthalassa', 10, 45, 'sea']],
+ jurasico: [['Laurasia', 57, 18], ['Gondwana', 36, 58], ['Tetis', 70, 42, 'sea'], ['Panthalassa', 10, 45, 'sea']],
+ cretaceo: [['América del Norte', 28, 22], ['Eurasia', 63, 19], ['América del Sur', 22, 66], ['África', 47, 58], ['India', 72, 65], ['Antártida', 60, 92], ['Atlántico Sur', 34, 74, 'sea'], ['Tetis', 70, 40, 'sea']],
+ actual: [['América del Norte', 18, 22], ['América del Sur', 20, 68], ['África', 48, 45], ['Asia', 68, 20], ['India', 67, 34], ['Australia', 89, 62], ['Antártida', 53, 90], ['Atlántico', 37, 36, 'sea'], ['Pacífico', 7, 66, 'sea'], ['Índico', 74, 54, 'sea']]
+};
+const mapKey = p => String(p.imagen).replace(/^.*tectonica/i, '').replace(/\..*$/, '').toLowerCase();
+const pos = v => 5 + v * .9;
+const grat = `<svg class="grat" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#cfe9f2" stroke-opacity=".16" stroke-width="1" vector-effect="non-scaling-stroke">${[14, 23, 32, 41, 59, 68, 77, 86].map(y => `<path vector-effect="non-scaling-stroke" d="M0 ${y}H100"/>`).join('')}${[-36, -24, -12, 0, 12, 24, 36].map(d => `<path vector-effect="non-scaling-stroke" d="M${50 + d} 0Q${50 + d * 1.5} 50 ${50 + d} 100"/>`).join('')}</g><path d="M0 50H100" stroke="#ffd58a" stroke-opacity=".55" stroke-dasharray="1.2 1.2" vector-effect="non-scaling-stroke" stroke-width="1.5"/></svg><span class="eq">Ecuador</span>`;
+$('#maps').innerHTML = P.map((p, i) => { const k = mapKey(p); return `<figure class="mapf" data-p="${i}"><img src="img/mapa-${k}.webp" alt="Mapa de los continentes en el ${esc(p.periodo)}">${(LBL[k] || []).map(([t, x, y, c]) => `<span class="lb ${c || ''}" style="left:${pos(x)}%;top:${pos(y)}%">${esc(t)}</span>`).join('')}</figure>`; }).join('') + grat;
+$('#ptl').innerHTML = P.map((p, i) => `<button data-pi="${i}">${esc(p.periodo)}</button>`).join('');
+const clean = s => String(s).replace(/^-\s*/, '');
+let pCur = -1;
+const showP = (i, quiet) => {
+ if (i === pCur) return; pCur = i; const p = P[i];
+ document.querySelectorAll('#maps .mapf').forEach((m, j) => {
+  if (hasG && !reduce) gsap.to(m, { opacity: j === i ? 1 : 0, scale: j === i ? 1 : 1.06, rotate: 0, x: j === i ? 0 : (j < i ? -30 : 30), duration: .9, ease: 'power2.out' });
+  else m.style.opacity = j === i ? 1 : 0;
+ });
+ document.querySelectorAll('#ptl button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); });
+ $('#pinfo').innerHTML = `<p style="color:var(--mut)" class="m-0">${esc(p.duracion)}</p><h3>${esc(p.periodo)}</h3><h4>Eventos</h4><ul>${p.eventos.map(e => `<li>${esc(clean(e))}</li>`).join('')}</ul><h4>Aspectos</h4><ul>${p.aspectos.map(e => `<li>${esc(clean(e))}</li>`).join('')}</ul>`;
+ if (hasG && !reduce) gsap.from('#pinfo > *', { y: 16, opacity: 0, stagger: .04, duration: .45 });
+ if (!quiet) where('Pangea · ' + p.periodo);
+};
+showP(0, true);
+
+/* ===== 4. ESCALA: tabla vertical (más antiguo → más reciente) ===== */
+const T = D.tiempoGeologico;
+/* Colores oficiales de la Tabla Cronoestratigráfica Internacional (ICS) */
+const ICS = { 'Fanerozoico':'#9AD9DD','Proterozoico':'#F73563','Arcaico':'#F0047F','Hádico':'#AE027E',
+ 'Cenozoico':'#F2F91D','Mesozoico':'#67C5CA','Paleozoico':'#99C08D','Neoproterozoico':'#FEB342','Mesoproterozoico':'#FDB462','Paleoproterozoico':'#F74370',
+ 'Neoarcaico':'#F99BC1','Mesoarcaico':'#F768A9','Paleoarcaico':'#F4449F','Eoarcaico':'#DA037F',
+ 'Cuaternario':'#F9F97F','Neógeno':'#FFE619','Paleógeno':'#FD9A52','Cretácico':'#7FC64E','Jurásico':'#34B2C9','Triásico':'#812B92','Pérmico':'#F04028',
+ 'Pensilvánico':'#99C2B5','Misisípico':'#678F66','Devónico':'#CB8C37','Silúrico':'#B3E1B6','Ordovícico':'#009270','Cámbrico':'#7FA056',
+ 'Ediacárico':'#FED96A','Criogénico':'#FECC5C','Toniano':'#FEBF4E','Esténico':'#FED99A','Ectásico':'#FDCC8A','Calímico':'#FDC07A',
+ 'Estatérico':'#F875A7','Orosírico':'#F76898','Riásico':'#F75B89','Sidérico':'#F74F7C' };
+const col = n => ICS[n] || '#bbb';
+const ink = c => { const v = parseInt(c.slice(1), 16), r = v >> 16, g = v >> 8 & 255, b = v & 255; return (r * .299 + g * .587 + b * .114) > 140 ? '#111' : '#fff'; };
+const old2new = t => { const p = String(t).split(/\s*-\s*/); return p.length === 2 ? `${p[1]} - ${p[0]}` : String(t); };
+const rng = n => n.intervalo ? `Hace ${esc(old2new(n.intervalo))} millones de años${n.duracion ? ` · duración ${esc(n.duracion)} Ma` : ''}` : (n.inicia != null && n.termina != null ? `Hace ${esc(n.termina)} - ${esc(n.inicia)} millones de años` : '');
+const short = n => n.intervalo ? `${esc(old2new(n.intervalo))} Ma` : (n.inicia != null && n.termina != null ? `${esc(n.termina)} - ${esc(n.inicia)} Ma` : '');
+const FLD = [['tectonica', 'Tectónica'], ['clima', 'Clima'], ['biologia', 'Biología'], ['biota', 'Biota'], ['eventosRelevantes', 'Eventos relevantes']];
+const fieldsOf = (n, name) => [...(n.descripcion && n.descripcion !== name && n.descripcion !== 'Eón ' + name ? [['descripcion', 'Descripción']] : []), ...FLD].filter(([f]) => n[f]).map(([f, l]) => `<div><b>${l}</b><p>${esc(n[f])}</p></div>`).join('');
+/* Filas: eón (cabecera) → era (cabecera) → periodos; todo del más antiguo al más reciente */
+const eonsAll = []; T.forEach(sup => sup.eones.forEach(e => eonsAll.push(e))); eonsAll.reverse();
+const rows = [], eonCells = [], eraCells = [];
+eonsAll.forEach(e => {
+ const r0 = rows.length + 1;
+ rows.push({ type: 'eon', eon: e });
+ (e.eras || []).filter(x => x && x.value).slice().reverse().forEach(era => {
+  const a0 = rows.length + 1;
+  rows.push({ type: 'era', eon: e, era });
+  (era.periodos || era.epocas || []).filter(k => k.periodo || k.epoca).slice().reverse().forEach(k => rows.push({ type: 'per', eon: e, era, per: k }));
+  eraCells.push({ era, r0: a0, r1: rows.length + 1 });
+ });
+ eonCells.push({ e, r0, r1: rows.length + 1 });
+});
+const pname = k => k.periodo || k.epoca;
+let html = '<div class="strata" style="grid-column:1/4;grid-row:1/' + (rows.length + 1) + '" id="grain"></div>';
+eonCells.forEach(({ e, r0, r1 }) => { const c = col(e.eon); html += `<div class="cc" data-eon="${esc(e.eon)}" style="grid-column:1;grid-row:${r0}/${r1};--c:${c};--t:${ink(c)}"><span class="stk">Eón ${esc(e.eon)}<small>${short(e)}</small></span></div>`; });
+eraCells.forEach(({ era, r0, r1 }) => { const c = col(era.value); html += `<div class="cc" data-era="${esc(era.value)}" style="grid-column:2;grid-row:${r0}/${r1};--c:${c};--t:${ink(c)}"><span class="stk">${esc(era.value)}<small>${short(era)}</small></span></div>`; });
+rows.forEach((r, i) => {
+ const R = i + 1;
+ if (r.type === 'eon') {
+  const c = col(r.eon.eon), noEras = !(r.eon.eras || []).some(x => x && x.value);
+  html += `<div class="inf head" data-row="${i}" style="grid-column:2/5;grid-row:${R};--c:${c}"><div class="gh" aria-hidden="true">${esc(r.eon.eon)}</div><div class="ib"><span class="tag"><i></i>Eón</span><h3>${esc(r.eon.eon)}</h3><p class="rng">${rng(r.eon)}</p>${noEras ? `<div class="gfields">${fieldsOf(r.eon, r.eon.eon)}</div>` : ''}</div></div>`;
+ } else if (r.type === 'era') {
+  const c = col(r.era.value);
+  html += `<div class="inf head" data-row="${i}" style="grid-column:3/5;grid-row:${R};--c:${c}"><div class="gh" aria-hidden="true">${esc(r.era.value)}</div><div class="ib"><span class="tag"><i></i>Era · Eón ${esc(r.eon.eon)}</span><h3>${esc(r.era.value)}</h3><p class="rng">${rng(r.era)}</p><div class="gfields">${fieldsOf(r.era, r.era.value)}</div></div></div>`;
+ } else {
+  const k = r.per, nm = pname(k), c = col(nm);
+  const eps = (k.epocas || []).slice().reverse().map(ep => `<div><b>${esc(ep.epoca)}</b>${ep.intervalo ? ` <span class="iv">· hace ${esc(old2new(ep.intervalo))} Ma</span>` : ''}${ep.eventosRelevantes ? `<br>${esc(ep.eventosRelevantes)}` : ''}${ep.edades ? `<small>Edades (de más antigua a más reciente): ${ep.edades.slice().reverse().map(x => esc(x.edad)).join(', ')}</small>` : ''}</div>`).join('');
+  const own = !k.epocas && k.eventosRelevantes ? `<div>${esc(k.eventosRelevantes)}</div>` : '';
+  html += `<div class="cc p" style="grid-column:3;grid-row:${R};--c:${c};--t:${ink(c)}"><span class="stk">${esc(nm)}<small>${short(k)}</small></span></div>`;
+  html += `<div class="inf p" data-row="${i}" style="grid-column:4;grid-row:${R};--c:${c}"><div class="gh" aria-hidden="true">${esc(nm)}</div><div class="ib"><span class="tag"><i></i>Periodo · ${esc(r.era.value)}</span><h3>${esc(nm)}</h3><p class="rng">${rng(k)}</p>${eps || own ? `<div class="eps2">${eps}${own}</div>` : ''}</div></div>`;
+ }
+});
+$('#gtab').innerHTML = html;
+/* Ubicación actual: Eón › Era › Periodo */
+const chip = (lbl, name, extra) => { const c = col(name); return `<span class="k" style="--c:${c};--t:${ink(c)}">${lbl} ${esc(name)}${extra ? ` <small>${extra}</small>` : ''}</span>`; };
+let gcur = -1;
+const setRow = i => {
+ if (i === gcur) return; gcur = i; const r = rows[i];
+ const parts = [chip('Eón', r.eon.eon, short(r.eon))];
+ if (r.era) parts.push(chip('Era', r.era.value, short(r.era)));
+ if (r.per) parts.push(chip('Periodo', pname(r.per), short(r.per)));
+ $('#crumb').innerHTML = parts.join('<span class="sep2" aria-hidden="true">›</span>');
+ document.querySelectorAll('#gtab .cc').forEach(c => c.classList.toggle('on', c.dataset.eon === r.eon.eon || (r.era && c.dataset.era === r.era.value)));
+ where('Escala · ' + (r.per ? pname(r.per) : r.era ? r.era.value : r.eon.eon));
+};
+setRow(0);
+const gObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setRow(+e.target.dataset.row); }), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('#gtab .inf').forEach(c => gObs.observe(c));
+
+/* Calendario */
+const CC = { precambrico: 'rgb(100 190 90)', primaria: 'rgb(160 200 100)', secundaria: 'rgb(200 210 100)', terciaria: 'rgb(220 230 100)', cuaternaria: 'rgb(240 250 100)' };
+const ck = Object.keys(CC);
+$('#leg').innerHTML = D.aniosGeologicos.map((a, i) => `<div><b><i style="background:${CC[ck[i]]}"></i>${esc(a.value)}</b><p>${esc(a.descripcion)}</p></div>`).join('');
+$('#cal').innerHTML = D.calendarData.map(m => {
+ let d = ''; for (let x = 1; x <= m.diasMes; x++) { const era = (m.eras.find(r => x <= r.key) || m.eras[m.eras.length - 1]).value; d += `<i style="background:${CC[era]}" title="${x} de ${esc(m.mes)}"></i>`; }
+ return `<div class="mes"><b>${esc(m.mes)}</b><div class="dias">${d}</div></div>`;
+}).join('');
+/* Eventos: fecha y hora calculadas con los años que indica cada evento (4.567 millones de años = 1 año) */
+const TOT = 4567e6, YS = 365 * 86400;
+const yrs = t => { const m = String(t).match(/\(([\d.,]+)\s*(Ma|a)\)/); if (!m) return null; return m[2] === 'Ma' ? parseFloat(m[1].replace(',', '.')) * 1e6 : parseFloat(m[1].replace(/\./g, '').replace(',', '.')); };
+const nf = v => v.toLocaleString('es-ES');
+const hace = y => y >= 1e6 ? `hace ${nf(y / 1e6)} millones de años` : `hace ${nf(y)} años`;
+const p2 = n => String(n).padStart(2, '0');
+const when = y => { const sec = y / TOT * YS, t = YS - sec, day = Math.floor(t / 86400), rem = t - day * 86400;
+ const h = Math.floor(rem / 3600), mi = Math.floor(rem % 3600 / 60), se = rem % 60;
+ const dd = 31 - (364 - day); return { sec, dd, txt: `${dd} de diciembre, ${p2(h)}:${p2(mi)}:${se.toFixed(sec < 60 ? 1 : 0).padStart(sec < 60 ? 4 : 2, '0').replace('.', ',')}`, h, mi, se, rem }; };
+const EV = D.eventsData.map(e => ({ e, y: yrs(e.description), txt: e.description.replace(/\s*\([^)]*\)\.?\s*$/, '') })).filter(x => x.y).sort((a, b) => b.y - a.y);
+/* ===== Libro de 1.000 páginas ===== */
+{
+const TOTm = 4567, PG = t => (1 - t / TOTm) * 1000, LINE = TOTm * 1e6 / 1000 / 40, LET = LINE / 60;
+const fmt = v => Math.round(v).toLocaleString('es-ES');
+const ivl = n => { if (n.intervalo) { const q = String(n.intervalo).split(/\s*-\s*/).map(num); return [Math.max(...q), Math.min(...q)]; } return [num(n.termina), num(n.inicia)]; };
+const pages = ([o, y]) => [Math.floor(PG(o)) + 1, y <= 0 ? 1000 : Math.floor(PG(y))];
+const eonsB = []; T.forEach(sup => sup.eones.forEach(e => eonsB.push(e))); eonsB.reverse();
+const fan = eonsB.find(e => e.eon === 'Fanerozoico');
+const chapters = [...eonsB.filter(e => e !== fan).map(e => ({ kind: 'Eón', name: e.eon, n: e, kids: (e.eras || []).filter(x => x && x.value).slice().reverse().map(x => ({ name: x.value, n: x })) })),
+ ...(fan.eras || []).filter(x => x && x.value).slice().reverse().map(r => ({ kind: 'Era', name: r.value, n: r, kids: (r.periodos || []).slice().reverse().map(k => ({ name: k.periodo, n: k })) }))];
+chapters.forEach(c => { c.iv = ivl(c.n); c.pp = pages(c.iv); });
+const evIn = (o, y) => EV.filter(x => x.y / 1e6 <= o && x.y / 1e6 > y && !/^duración/i.test(x.txt));
+const mini = cur => `<div class="mb">${chapters.map((c, i) => `<span class="${i === cur ? 'on' : ''}" style="--w:${c.iv[0] - c.iv[1]};--c:${col(c.name)}"></span>`).join('')}</div>`;
+const pr = (a, b) => a === b ? `pág. ${fmt(a)}` : `págs. ${fmt(a)}–${fmt(b)}`;
+const steps = [];
+/* Portada + índice */
+steps.push({ page: 0, L: `<div class="pn">Un libro de 1.000 páginas</div><h4 style="font-size:clamp(26px,3.4vw,44px);margin-top:18%">La historia de la Tierra</h4><p><i>Desde su formación, hace 4.567 millones de años, hasta hoy.</i></p><p class="big" style="font-size:clamp(18px,2vw,24px)">1 página ≈ 4,6 millones de años</p><div class="ft">i</div>`,
+ R: `<div class="pn">Índice</div><ul style="margin-top:14px">${chapters.map(c => `<li style="--c:${col(c.name)}"><i></i><span>${c.kind} ${esc(c.name)}</span><em>${pr(...c.pp)}</em></li>`).join('')}</ul><div class="ft">ii</div>` });
+/* Capítulos */
+chapters.forEach((c, i) => {
+ const n = c.pp[1] - c.pp[0] + 1, pct = (c.iv[0] - c.iv[1]) / TOTm * 100, ev = evIn(c.iv[0], c.iv[1]);
+ const left = `<div class="rib" style="--c:${col(c.name)}"></div><div class="pn">Capítulo ${i + 1} · ${pr(...c.pp)}</div><h4>${c.kind} ${esc(c.name)}</h4><p style="margin:0">Hace ${fmt(c.iv[0])} – ${fmt(c.iv[1])} millones de años</p><p class="big">${fmt(n)} páginas</p><p style="margin:0">${pct.toFixed(1).replace('.', ',')} % del libro</p>${mini(i)}<div class="ft">${fmt(c.pp[0])}</div>`;
+ const kids = c.kids.length ? `<div class="pn">Lo que contienen estas páginas</div><ul>${c.kids.map(k => { const iv = ivl(k.n), pp = pages(iv); return `<li style="--c:${col(k.name)}"><i></i><span>${esc(k.name)}</span><em>${pr(...pp)}</em></li>`; }).join('')}</ul>`
+  : `<div class="pn">Lo que cuentan estas páginas</div><p>${esc(c.n.eventosRelevantes || '')}</p>`;
+ const evs = ev.filter(x => PG(x.y / 1e6) < 999).map(x => `<div class="ev"><b>Pág. ${fmt(Math.ceil(PG(x.y / 1e6)))}</b> · ${esc(x.txt)} <i>(${hace(x.y)})</i></div>`).join('');
+ const more = ev.some(x => PG(x.y / 1e6) >= 999) ? `<p style="margin-top:10px"><i>Y en la página 1.000… sigue bajando para hacer zoom.</i></p>` : '';
+ steps.push({ page: c.pp[1], ch: i, L: left, R: `${kids}${evs}${more}<div class="ft">${fmt(c.pp[1])}</div>` });
+ steps[steps.length - 1].R = `<div class="lhead"><div class="pn">Capítulo ${i + 1} · ${pr(...c.pp)}</div><h4>${c.kind} ${esc(c.name)}</h4></div>` + steps[steps.length - 1].R;
+ steps[steps.length - 1].L = left;
+});
+/* Página 1.000 */
+const last = EV.filter(x => x.y < LINE * 40 && !/^duración/i.test(x.txt));
+const onLine = {}; last.forEach(x => { const l = 40 - Math.floor(x.y / LINE); (onLine[l] = onLine[l] || []).push(x); });
+steps.push({ page: 1000, L: `<div class="pn">Zoom · pág. 1.000</div><h4>La última página</h4><p>Esta página resume los últimos <b>4,6 millones de años</b>. Tiene 40 líneas: <b>cada línea ≈ ${fmt(LINE)} años</b>.</p>${last.filter(x => x.y >= LINE).map(x => `<div class="ev"><b>Línea ${40 - Math.floor(x.y / LINE)}</b> · ${esc(x.txt)} <i>(${hace(x.y)})</i></div>`).join('')}<p style="margin-top:10px">Todo lo demás —neandertales, Homo sapiens y toda la historia— cabe en la <b>última línea</b>.</p><div class="ft">1.000</div>`,
+ R: `<div class="lhead"><div class="pn">Zoom · pág. 1.000</div><h4>La última página</h4></div><div class="pn">Página 1.000 · 40 líneas</div><div class="lines">${Array.from({ length: 40 }, (_, k) => { const l = k + 1, hit = onLine[l]; return `<i class="${hit ? 'hl' : ''}">${hit ? `<b>${l === 40 ? 'última línea' : esc(hit.map(x => x.txt.replace(/^Aparici[oó]n de |^Aparece el /i, '')).join(', '))}</b>` : ''}</i>`; }).join('')}</div>` });
+/* Última línea */
+const ln = EV.filter(x => x.y < LINE && !/^duración/i.test(x.txt));
+const lastLetter = EV.filter(x => x.y < LET * 2);
+const life = EV.find(x => /^duración/i.test(x.txt));
+const letters = Array.from({ length: 60 }, (_, k) => { const fromEnd = 60 - k; const hit = ln.filter(x => x.y >= LET * 2 && Math.ceil(x.y / LET) === fromEnd); const cls = k === 59 ? 'x' : hit.length ? (hit.some(x => /sapiens sapiens/i.test(x.txt)) ? 's' : 'n') : ''; return `<i class="${cls}" title="${hit.map(x => esc(x.txt)).join(', ')}">${cls && k !== 59 ? '•' : ''}</i>`; }).join('');
+steps.push({ page: 1000, L: `<div class="pn">Zoom · última línea</div><h4>La última línea</h4><p>Tiene 60 letras: <b>cada letra ≈ ${fmt(LET)} años</b>.</p>${ln.filter(x => x.y >= LET * 2).map(x => `<div class="ev"><b>${fmt(Math.ceil(x.y / LET))} letras antes del final</b> · ${esc(x.txt)} <i>(${hace(x.y)})</i></div>`).join('')}<div class="ft">1.000</div>`,
+ R: `<div class="lhead"><div class="pn">Zoom · última línea</div><h4>La última línea</h4></div><div class="pn">Las 60 letras de la última línea</div><div class="letters">${letters}</div>
+ <p style="margin:6px 0 0;font:500 12px Inter,sans-serif;color:#7a6a4d"><span style="color:#d98b3a">■</span> neandertal · <span style="color:#b23a2a">■</span> Homo sapiens sapiens · <span style="color:#2c2417">■</span> última letra</p>
+ <div class="pn" style="margin-top:14px">En las últimas letras de la línea</div><ul>${lastLetter.filter(x => !/^duración/i.test(x.txt)).map(x => `<li style="--c:#2c2417"><i></i><span>${esc(x.txt)}</span><em>${(x.y / LET).toFixed(2).replace('.', ',')} letras</em></li>`).join('')}</ul>
+ ${life ? `<div class="ev"><b>${esc(life.txt)} (${fmt(life.y)} años)</b>: ocuparía solo el ${(life.y / LET * 100).toFixed(1).replace('.', ',')} % de una letra, menos que el punto final.</div>` : ''}` });
+steps.push({ page: 1000, L: `<div class="pn">Fin</div><h4 style="margin-top:20%">Fin</h4><p>De las 1.000 páginas, los dinosaurios desaparecen en la página ${fmt(Math.ceil(PG(65)))} y los seres humanos aparecemos en la <b>última línea de la última página</b>.</p><div class="ft">1.000</div>`,
+ R: `<div class="lhead"><h4>Fin</h4></div>${mini(-1)}<p style="margin-top:14px">Toda la historia escrita —desde la era cristiana hasta hoy— cabe en <b>una sola letra</b> del libro.</p><div class="ft"></div>` });
+/* Render y paso de páginas */
+$('#bkSteps').innerHTML = steps.map((_, i) => `<div data-s="${i}"></div>`).join('');
+const bg = $('#bkBg'); bg.innerHTML = Array.from({ length: 14 }, (_, k) => `<span data-d="${(k % 3) + 1}" style="left:${(k * 37) % 92}%;top:${(k * 53) % 100}%">${fmt([1, 124, 452, 882, 944, 985, 1000, 250, 600, 700, 990, 999, 50, 333][k])}</span>`).join('');
+let bcur = -1, pnum = { v: 0 };
+const showStep = (i, anim) => {
+ if (i === bcur) return; const dir = i > bcur ? 'fwd' : 'back', first = bcur < 0; bcur = i; const st = steps[i];
+ const put = () => { $('#pgL').innerHTML = st.L; $('#pgR').innerHTML = st.R; const book = $('#book'); book.style.setProperty('--sl', (4 + st.page / 1000 * 18) + 'px'); book.style.setProperty('--sr', (4 + (1 - st.page / 1000) * 18) + 'px'); };
+ if (first || !anim) put();
+ else { const lf = $('#leaf'); lf.className = 'leaf'; void lf.offsetWidth; lf.classList.add(dir); $('#book').classList.add('swap'); setTimeout(() => { put(); $('#book').classList.remove('swap'); }, 320); }
+ if (hasG && !reduce) gsap.to(pnum, { v: st.page, duration: .8, ease: 'power2.out', onUpdate: () => { $('#pgNum').textContent = fmt(pnum.v); } }); else $('#pgNum').textContent = fmt(st.page);
+ $('#bkProg').style.width = (st.page / 10) + '%';
+};
+showStep(0, false);
+const bObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) showStep(+e.target.dataset.s, !reduce); }), { rootMargin: '-50% 0px -50% 0px' });
+document.querySelectorAll('#bkSteps div').forEach(d => bObs.observe(d));
+window.__bookParallax = () => {
+ bg.querySelectorAll('span').forEach(sp => gsap.fromTo(sp, { y: 200 * sp.dataset.d }, { y: -260 * sp.dataset.d, ease: 'none', scrollTrigger: { trigger: '#bkTrack', start: 'top bottom', end: 'bottom top', scrub: true } }));
+ gsap.fromTo('#book', { rotateX: 14, y: 30 }, { rotateX: 2, y: -10, ease: 'none', scrollTrigger: { trigger: '#bkTrack', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+};
+}
+
+/* ===== 5. FÓSILES ===== */
+const F = D.fossilsData;
+const eras = [...new Set(F.map(f => f.era))];
+$('#fchips').innerHTML = ['Todas', ...eras].map((e, i) => `<button class="btn" aria-pressed="${i === 0}" data-era="${esc(e)}">${esc(e)}</button>`).join('');
+$('#fgrid').innerHTML = F.map((f, i) => `<div class="card" data-era="${esc(f.era)}"><div class="inner">
+ <div class="face"><button class="ph" data-zoom="${i}" aria-label="Ampliar foto: ${esc(f.period)}"><img src="${img(f.image)}" alt="${esc(f.period)}: ${esc(f.fossils)}" loading="lazy"></button>
+  <div class="bd"><span class="text-sm" style="color:var(--mut)">${esc(f.eon)} · ${esc(f.era)}</span><h3 class="m-0 text-xl font-bold">${esc(f.period)}</h3><p class="m-0 text-[15px]">${esc(f.fossils)}</p>
+  <button class="btn mt-auto self-start" data-flip="${i}">Ver ficha</button></div></div>
+ <div class="face back"><h3 class="m-0 text-xl font-bold">${esc(f.period)}</h3>
+  <div><b style="color:var(--acc)">Lugares de descubrimiento</b><br>${esc(f.locations)}</div>
+  <div><b style="color:var(--acc)">Tipo de fosilización</b><br>${esc(f.fossilizationType)}</div>
+  <div><b style="color:var(--acc)">Prueba realizada para datar</b><br>${esc(f.datingMethod)}</div>
+  <div><b style="color:var(--acc)">Información</b><br>${esc(f.informacionFosil)}</div>
+  <button class="btn mt-auto self-start" data-flip="${i}">Volver</button></div>
+</div></div>`).join('');
+$('#fgrid').addEventListener('click', e => {
+ const z = e.target.closest('[data-zoom]');
+ if (z) { const f = F[+z.dataset.zoom]; openDlg(`<img src="${img(f.image)}" alt="${esc(f.period)}: ${esc(f.fossils)}" style="max-height:70vh"><div class="in"><h3 class="text-2xl font-bold">${esc(f.period)}</h3><p class="m-0 mt-2">${esc(f.fossils)}</p></div>`); return; }
+ const b = e.target.closest('[data-flip]'); if (b) b.closest('.card').classList.toggle('flip');
+});
+$('#fchips').addEventListener('click', e => {
+ const b = e.target.closest('[data-era]'); if (!b) return;
+ document.querySelectorAll('#fchips .btn').forEach(x => x.setAttribute('aria-pressed', x === b));
+ const v = b.dataset.era, cards = [...document.querySelectorAll('.card')];
+ cards.forEach(c => c.hidden = !(v === 'Todas' || c.dataset.era === v));
+ if (hasG && !reduce) gsap.fromTo(cards.filter(c => !c.hidden), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: .5 });
+ if (hasG) ScrollTrigger.refresh();
+});
+
+/* ===== 6. CATÁLOGO DE EFECTOS ===== */
+const FX = [
+ ['Video tipo GIF', 'La portada es un video de Google Flow hecho a partir de tu ilustración: bucle sin salto, sin sonido y sin controles; se pausa cuando no está en pantalla y pesa 3,7 MB (2,3 MB en móvil).', '#hero'],
+ ['Parallax en la portada', 'El video se desplaza más despacio que el título al hacer scroll, y se muestra completo bajo el menú.', '#hero'],
+ ['Cambio de color por era', 'El color de fondo y el acento se funden al entrar en cada eón o era: el estudiante “siente” que cambia de época.', '#eras'],
+ ['Estratos geológicos', 'Entre eras aparecen capas de roca en SVG que se desplazan a ritmos distintos, como si bajaras por el terreno.', '#eras'],
+ ['Imagen y texto a la vez', 'Cada capítulo muestra su imagen completa junto al texto (lados alternos); el fondo desenfocado se mueve en parallax y, si el texto es largo, la imagen se queda fija mientras lees.', '#eras'],
+ ['Títulos que se revelan', 'Las palabras suben desde una máscara al aparecer en pantalla.', '#eras'],
+ ['Scroll horizontal fijado', 'El mural de la evolución queda fijo y el scroll vertical lo recorre de lado, como un museo.', '#vida'],
+ ['Puntos interactivos', 'Puntos que laten indican qué tocar; al tocar se abre una ventana con la imagen y el texto.', '#vida'],
+ ['Mapa controlado por scroll', 'Pangea queda fija y el scroll pasa de periodo en periodo; mapas rediseñados a partir de los originales, con cuadrícula fija y rótulos en español.', '#pangea'],
+ ['Libro de 1.000 páginas', 'La historia de la Tierra como un libro: el libro queda fijo y al bajar se pasan las páginas capítulo a capítulo, con zoom a la última página y la última línea; números de página flotan en parallax.', '#bkTrack'],
+ ['Tabla geológica vertical', 'Tabla larga de eones, eras y periodos con los colores oficiales; sus nombres se quedan fijos mientras recorres su tramo, una barra indica Eón › Era › Periodo, y los nombres gigantes y los estratos se mueven en parallax.', '#escala'],
+ ['Tarjetas 3D', 'Los fósiles giran para mostrar su ficha; aparecen en cascada, hacen zoom al pasar y la foto se amplía al pulsarla.', '#fosiles'],
+ ['Indicador de época', 'La píldora de abajo a la izquierda y la barra superior dicen siempre dónde estás.', '#hero'],
+ ['Movimiento reducido', 'Si el dispositivo pide reducir movimiento, se desactivan las animaciones y todo sigue funcionando.', '#efectos']
+];
+$('#fxgrid').innerHTML = FX.map(([t, d, h]) => `<div class="fxc"><h3>${t}</h3><p>${d}</p><a href="${h}">Verlo en la página</a></div>`).join('');
+document.querySelectorAll('.cmp input').forEach(r => r.addEventListener('input', () => r.parentElement.style.setProperty('--x', r.value + '%')));
+$('#fxToggle').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); document.body.classList.toggle('nofx', !on); };
+
+/* ===== Portada: video en bucle tipo GIF (sin sonido) ===== */
+const setNavH = () => document.documentElement.style.setProperty('--navh', $('#nav').offsetHeight + 'px');
+setNavH(); addEventListener('resize', setNavH);
+const hv = $('#heroVid');
+if (reduce) hv.remove();
+else {
+ hv.addEventListener('playing', () => $('#scene').classList.add('playing'), { once: true });
+ const heroObs = new IntersectionObserver(([e]) => { if (e.isIntersecting) hv.play().catch(() => {}); else hv.pause(); });
+ heroObs.observe($('#hero'));
+}
+
+/* ===== Navegación activa ===== */
+const secs = ['eras', 'vida', 'pangea', 'escala', 'fosiles', 'efectos'];
+const navObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll('#nav .links a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+secs.forEach(id => navObs.observe($('#' + id)));
+
+/* ===== GSAP ===== */
+if (hasG) {
+ gsap.to('#prog', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
+ document.querySelectorAll('.ch').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 45%', onToggle: s => { if (s.isActive) { setTheme(el.dataset.g); where(el.dataset.t); } } }));
+ ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom 40%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Inicio'); } } });
+ ScrollTrigger.create({ trigger: '#vida', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('mes'); where('Evolución de la vida'); } } });
+ ScrollTrigger.create({ trigger: '#escala', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Escala del tiempo geológico'); } } });
+ ScrollTrigger.create({ trigger: '#fosiles', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('ceno'); where('Fósiles'); } } });
+ ScrollTrigger.create({ trigger: '#efectos', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Efectos'); } } });
+
+ if (!reduce) {
+  /* Portada: capas parallax + título letra a letra */
+  document.querySelectorAll('#hero .layer').forEach(l => gsap.to(l, { yPercent: 40 * +l.dataset.speed, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } }));
+  gsap.to('#hero .copy', { y: -120, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '70% top', scrub: true } });
+  const h1 = $('#hero h1'); h1.innerHTML = h1.textContent.trim().split(/\s+/).map(w => `<span class="w">${[...w].map(c => `<span>${esc(c)}</span>`).join('')}</span>`).join(' ');
+  gsap.from('#hero h1 .w>span', { y: 60, opacity: 0, rotate: 8, stagger: .03, duration: .9, ease: 'back.out(1.6)', delay: .2 });
+  gsap.from('#hero .cue', { y: 20, opacity: 0, duration: .6, delay: .9 });
+
+  /* Capítulos */
+  document.querySelectorAll('.scn').forEach(sc => {
+   const st = { trigger: sc, start: 'top bottom', end: 'bottom top', scrub: true };
+   gsap.fromTo(sc.querySelector('.stg'), { yPercent: 4 }, { yPercent: -4, ease: 'none', scrollTrigger: st });
+   gsap.from(sc.querySelector('.stg'), { opacity: 0, scale: .94, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: sc, start: 'top 80%' } });
+   gsap.fromTo(sc.querySelector('.full'), { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sc, start: 'top bottom', end: 'center center', scrub: true } });
+  });
+  document.querySelectorAll('.ch h3').forEach(h => gsap.from(h.querySelectorAll('.word>span'), { yPercent: 110, stagger: .06, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
+  document.querySelectorAll('.ch .lead').forEach(p => gsap.from(p, { y: 24, opacity: 0, duration: .8, scrollTrigger: { trigger: p, start: 'top 90%' } }));
+  document.querySelectorAll('.strata').forEach(s => s.querySelectorAll('.st').forEach(p => gsap.fromTo(p, { y: 60 - p.dataset.i * 6, x: (p.dataset.i % 2 ? -1 : 1) * 40 }, { y: -(p.dataset.i * 10), x: 0, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true } })));
+
+  /* Mural horizontal fijado */
+  const tr = $('#mtrack');
+  const dist = () => Math.max(0, tr.scrollWidth - innerWidth);
+  gsap.to(tr, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#mural', start: () => 'top ' + $('#nav').offsetHeight + 'px', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
+
+  /* Pangea fijada */
+  ScrollTrigger.create({ trigger: '#pangea', start: 'top top', end: () => '+=' + innerHeight * P.length * .7, pin: '#pangea .stage', scrub: true, onUpdate: s => showP(Math.min(P.length - 1, Math.floor(s.progress * P.length))) });
+  document.querySelectorAll('#ptl button').forEach(b => b.onclick = () => { const st = ScrollTrigger.getAll().find(t => t.pin && t.trigger === $('#pangea')); if (st) scrollTo({ top: st.start + (st.end - st.start) * ((+b.dataset.pi + .5) / P.length), behavior: 'smooth' }); });
+
+  if (window.__bookParallax) window.__bookParallax();
+  /* Escala: parallax de nombres gigantes, estratos y entrada del contenido */
+  document.querySelectorAll('#gtab .inf').forEach(c => {
+   gsap.fromTo(c.querySelector('.gh'), { yPercent: 60 }, { yPercent: -160, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'bottom top', scrub: true } });
+   gsap.from(c.querySelector('.ib'), { y: 50, opacity: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: c, start: 'top 88%' } });
+  });
+  gsap.to('#grain', { backgroundPosition: '0 2400px', ease: 'none', scrollTrigger: { trigger: '#gtab', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  /* Fósiles en cascada */
+  ScrollTrigger.batch('.card', { start: 'top 90%', onEnter: b => gsap.from(b, { y: 50, opacity: 0, rotateX: -12, stagger: .08, duration: .7, ease: 'power3.out' }) });
+ }
+}
+if (!hasG || reduce) {
+ $('#mural').style.overflowX = 'auto';
+ document.querySelectorAll('#ptl button').forEach(b => b.onclick = () => showP(+b.dataset.pi));
+}
+}
+</script>
 </body>
+</html>
