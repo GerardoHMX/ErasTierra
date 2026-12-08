@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="images/favicon.ico">
+<link rel="icon" href="images/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1022">
 <meta name="author" content="Gerardo Huizar Castro">
 <title>Historia de nuestro planeta · Propuesta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +33,29 @@ a{color:var(--acc)}
 .fx{max-width:calc(100vw - 40px);display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:4px 10px;border-radius:999px;background:#ffffff14;border:1px dashed #ffffff40;color:var(--mut)}
 .fx svg{width:14px;height:14px}
 body.nofx .fx{display:none}
+/* Efectos ocultos por defecto; se muestran abriendo la página con ?efectos (p. ej. index.html?efectos) */
+body:not(.fx-on) .fx-only{display:none!important}
+/* Botones de icono del encabezado */
+.ibtn{width:44px;height:44px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffffff26;background:#ffffff0d;color:var(--ink);cursor:pointer;padding:0}
+.ibtn:hover{background:#ffffff22}
+.ibtn svg{width:20px;height:20px}
+.ibtn img{width:22px;height:24px;image-rendering:pixelated}
+/* Fondo del círculo = fondo del icono (#f0f0f1), para que no se vea un cuadrado dentro */
+.ibtn.ver{background:#f0f0f1;border-color:#f0f0f1}
+.ibtn.ver:hover{background:#f0f0f1;box-shadow:0 0 0 3px var(--acc)}
+#shareMenu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:6px;border-radius:14px;background:#16161c;border:1px solid #ffffff22;box-shadow:0 20px 40px #000a;display:flex;flex-direction:column;z-index:60}
+#shareMenu[hidden]{display:none}
+#shareMenu button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;text-align:left;cursor:pointer}
+#shareMenu button:hover{background:#ffffff14}
+#shareMenu svg{width:18px;height:18px;flex:none;color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:999px;background:#16161c;border:1px solid #ffffff22;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+/* Licencia vertical, igual que en la versión anterior */
+.license{color:#fff;font:0.85rem Arial,sans-serif;text-align:center;display:flex;justify-content:center;align-items:center;gap:5px;transform:rotate(90deg);position:fixed;top:50%;right:0;width:40px;z-index:45;white-space:nowrap;margin:0;text-shadow:0 1px 4px #000c}
+.license,.license *{min-width:auto}
+.license a{color:#fff;text-decoration:none;white-space:nowrap}
+.license img{height:22px;width:22px;max-width:none;display:inline-block;margin-left:3px;vertical-align:text-bottom}
+.license a[rel~=license]{display:inline-flex}
 /* NAV */
 #nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid #ffffff14}
 #nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -232,15 +259,32 @@ footer img{height:22px;margin-left:3px;vertical-align:text-bottom}
 @media(prefers-reduced-motion:reduce){.hot::after,.cue span::after{animation:none}.card .inner{transition:none}}
 </style>
 </head>
-<body>
+<body class="nofx">
+<script>
+/* Efectos y sus notas: ocultos por defecto. Para verlos, abrir la página con ?efectos */
+if (/[?&]efectos\b/.test(location.search)) { document.body.classList.add('fx-on'); document.body.classList.remove('nofx'); }
+/* Guardar el aviso de instalación del navegador para usarlo desde el menú Compartir */
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });
+</script>
 
 <header id="nav">
  <div class="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2.5">
   <a href="#hero" class="flex-none font-display text-[15px] font-bold no-underline" style="color:var(--ink)">Historia de la Tierra</a>
   <nav class="links flex-1" aria-label="Secciones">
-   <a href="#eras">Eras de la Tierra</a><a href="#vida">Evolución de la vida</a><a href="#pangea">Pangea</a><a href="#escala">Escala del tiempo</a><a href="#fosiles">Fósiles</a><a href="#efectos">Efectos</a>
+   <a href="#eras">Eras de la Tierra</a><a href="#vida">Evolución de la vida</a><a href="#pangea">Pangea</a><a href="#escala">Escala del tiempo</a><a href="#fosiles">Fósiles</a><a href="#efectos" class="fx-only">Efectos</a>
   </nav>
-  <button id="fxToggle" class="btn hidden flex-none text-sm sm:inline-flex" aria-pressed="true">Notas de efectos</button>
+  <button id="fxToggle" class="btn fx-only hidden flex-none text-sm sm:inline-flex" aria-pressed="false">Notas de efectos</button>
+  <a href="index-anterior.html" class="ibtn ver" title="Ver la versión anterior" aria-label="Ver la versión anterior"><img src="img/version-anterior.png" alt=""></a>
+  <div class="relative flex-none">
+   <button id="shareBtn" class="ibtn" title="Compartir" aria-label="Compartir" aria-haspopup="true" aria-expanded="false" aria-controls="shareMenu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+   </button>
+   <div id="shareMenu" role="menu" hidden>
+    <button role="menuitem" id="shareNative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>Compartir…</button>
+    <button role="menuitem" id="shareCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copiar enlace</button>
+    <button role="menuitem" id="installApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Instalar como app</button>
+   </div>
+  </div>
  </div>
  <div id="prog"></div>
 </header>
@@ -339,7 +383,7 @@ footer img{height:22px;margin-left:3px;vertical-align:text-bottom}
 </section>
 
 <!-- EFECTOS -->
-<section id="efectos" aria-labelledby="efT">
+<section id="efectos" class="fx-only" aria-labelledby="efT">
  <div class="sec-h">
   <h2 id="efT">Imágenes mejoradas y catálogo de efectos</h2>
   <p>Las imágenes de esta propuesta son tus originales con más contraste, nitidez y color, en formato WebP (pasan de 51 MB a unos 9 MB). Arrastra para comparar.</p>
@@ -365,6 +409,15 @@ footer img{height:22px;margin-left:3px;vertical-align:text-bottom}
  <p><a href="https://gerardohmx.github.io/ErasTierra">Realizado</a> por <a href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a> es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener noreferrer">CC BY-NC-SA 4.0</a></p>
  <p class="mt-2">Propuesta de rediseño · HTML, CSS, JavaScript, Tailwind CSS y GSAP ScrollTrigger</p>
 </footer>
+
+<p class="license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
+ <a property="dct:title" rel="cc:attributionURL" href="https://gerardohmx.github.io/ErasTierra">Realizado</a>
+ por
+ <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a>
+ es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt="CC"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt="BY"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg?ref=chooser-v1" alt="NC"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg?ref=chooser-v1" alt="SA"></a>
+</p>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="dlg"><div id="dlgBody"></div><div class="px-6 pb-6"><button class="btn" id="dlgClose">Cerrar</button></div></dialog>
 
@@ -701,7 +754,40 @@ const FX = [
 ];
 $('#fxgrid').innerHTML = FX.map(([t, d, h]) => `<div class="fxc"><h3>${t}</h3><p>${d}</p><a href="${h}">Verlo en la página</a></div>`).join('');
 document.querySelectorAll('.cmp input').forEach(r => r.addEventListener('input', () => r.parentElement.style.setProperty('--x', r.value + '%')));
+/* ===== Compartir e instalar ===== */
+const shareBtn = $('#shareBtn'), shareMenu = $('#shareMenu');
+const shareData = { title: document.title, text: 'Historia de nuestro planeta: eras, evolución de la vida, Pangea y fósiles.', url: location.href.split(/[?#]/)[0] };
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400); };
+const setMenu = open => { shareMenu.hidden = !open; shareBtn.setAttribute('aria-expanded', open); if (open) shareMenu.querySelector('button:not([hidden])').focus(); };
+shareBtn.onclick = e => { e.stopPropagation(); setMenu(shareMenu.hidden); };
+document.addEventListener('click', e => { if (!shareMenu.hidden && !shareMenu.contains(e.target)) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !shareMenu.hidden) { setMenu(false); shareBtn.focus(); } });
+const copyLink = async () => {
+ try { await navigator.clipboard.writeText(shareData.url); toast('Enlace copiado'); }
+ catch { prompt('Copia este enlace:', shareData.url); }
+};
+if (!navigator.share) $('#shareNative').hidden = true;
+$('#shareNative').onclick = async () => { setMenu(false); try { await navigator.share(shareData); } catch (err) { if (err.name !== 'AbortError') copyLink(); } };
+$('#shareCopy').onclick = () => { setMenu(false); copyLink(); };
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (standalone) $('#installApp').hidden = true;
+$('#installApp').onclick = async () => {
+ setMenu(false);
+ const ev = window.__installPrompt;
+ if (ev) { ev.prompt(); const r = await ev.userChoice; window.__installPrompt = null; if (r.outcome === 'accepted') { toast('App instalada'); $('#installApp').hidden = true; } return; }
+ const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+ const safariMac = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+ const pasos = ios ? 'Toca el botón <b>Compartir</b> de Safari (el cuadrado con la flecha) y elige <b>Añadir a pantalla de inicio</b>.'
+  : safariMac ? 'En el menú <b>Archivo</b> de Safari elige <b>Añadir al Dock…</b>.'
+  : /Firefox/.test(ua) ? 'Firefox para ordenador no instala webs como app. En Android, abre el menú <b>⋮</b> y elige <b>Instalar</b>. También puedes añadir esta página a marcadores.'
+  : 'Abre el menú del navegador (<b>⋮</b>) y elige <b>Instalar app</b>, <b>Añadir a pantalla de inicio</b> o <b>Guardar y compartir → Crear acceso directo</b>.';
+ openDlg(`<div class="in"><h3 class="text-xl font-bold">Instalar como app</h3><p class="mt-3" style="color:var(--mut)">${pasos}</p></div>`);
+};
+addEventListener('appinstalled', () => { $('#installApp').hidden = true; window.__installPrompt = null; });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
 $('#fxToggle').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); document.body.classList.toggle('nofx', !on); };
+if (document.body.classList.contains('fx-on')) $('#fxToggle').setAttribute('aria-pressed', 'true');
 
 /* ===== Portada: video en bucle tipo GIF (sin sonido) ===== */
 const setNavH = () => document.documentElement.style.setProperty('--navh', $('#nav').offsetHeight + 'px');
@@ -727,7 +813,7 @@ if (hasG) {
  ScrollTrigger.create({ trigger: '#vida', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('mes'); where('Evolución de la vida'); } } });
  ScrollTrigger.create({ trigger: '#escala', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Escala del tiempo geológico'); } } });
  ScrollTrigger.create({ trigger: '#fosiles', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('ceno'); where('Fósiles'); } } });
- ScrollTrigger.create({ trigger: '#efectos', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Efectos'); } } });
+ if (document.body.classList.contains('fx-on')) ScrollTrigger.create({ trigger: '#efectos', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Efectos'); } } });
 
  if (!reduce) {
   /* Portada: capas parallax + título letra a letra */

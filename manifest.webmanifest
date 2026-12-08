@@ -1,0 +1,17 @@
+{
+  "name": "Historia de nuestro planeta",
+  "short_name": "Eras Tierra",
+  "description": "Un viaje por las eras de la Tierra, la evolución de la vida, Pangea, la escala del tiempo geológico y los fósiles.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1022",
+  "theme_color": "#0e1022",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "images/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
