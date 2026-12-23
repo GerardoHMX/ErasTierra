@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1022">
 <meta name="author" content="Gerardo Huizar Castro">
-<title>Historia de nuestro planeta · Propuesta</title>
+<title>Historia de nuestro planeta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=Literata:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -205,11 +205,11 @@ dialog dl{display:grid;gap:12px;margin:14px 0 0}dialog dt{font-weight:600;color:
 .pg .in>*{margin-top:0!important;margin-bottom:0}
 .pg.right .in{justify-content:center;gap:12px}
 .pg .in .lines{flex:0 1 auto}.book.swap .pg .in{opacity:0}
-.bk-meter{position:absolute;right:max(4vw,16px);bottom:18px;display:flex;align-items:baseline;gap:8px;color:var(--mut);font:600 13px Inter,sans-serif}
+.bk-meter{position:absolute;right:calc(max(4vw,16px) + 120px);bottom:18px;display:flex;align-items:baseline;gap:8px;color:var(--mut);font:600 13px Inter,sans-serif}
 .bk-meter b{font:800 34px Sora,sans-serif;color:#fff;font-variant-numeric:tabular-nums;min-width:3.4ch;text-align:right}
 .bk-prog{position:absolute;left:0;right:0;bottom:-8px;height:3px;background:#ffffff1a;width:200px}.bk-prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
 @media(max-width:700px){.book{grid-template-columns:1fr;aspect-ratio:auto;height:calc(100svh - var(--navh,64px) - 110px);transform:none}.pg.left{display:none}.pg.right{border-radius:10px}.pg .lhead{display:block!important}.leaf{left:0;width:100%}}
-@media(max-width:700px){.bk-meter>span:first-child{display:none}.bk-meter b{font-size:26px}}
+@media(max-width:700px){.bk-meter{right:16px;top:14px;bottom:auto}.bk-meter>span:first-child{display:none}.bk-meter b{font-size:26px}}
 .pg .lhead{display:none;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #0002}
 .zoom{margin-top:34px}.zoom h4{margin:0 0 4px;font:800 clamp(20px,2.4vw,26px) Sora,sans-serif}.zoom .sub{margin:0 0 14px;color:var(--mut)}
 .zbar{position:relative;height:46px;border-radius:8px;overflow:visible;display:flex;margin:90px 0 8px}
@@ -254,7 +254,7 @@ footer img{height:22px;margin-left:3px;vertical-align:text-bottom}
  #pangea .stage{grid-template-columns:minmax(0,1fr)}
  .scn{grid-template-columns:minmax(0,1fr);min-height:0;padding:5svh 16px;gap:20px}.scn:nth-of-type(even) .stg{order:0}.scn .stg{position:relative;top:0}
  .row{height:44px}.seg{font-size:11px;padding:0 3px}
- #where{font-size:13px}
+ #where{font-size:13px;max-width:calc(100vw - 160px)}#whereTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.hot::after,.cue span::after{animation:none}.card .inner{transition:none}}
 </style>
@@ -407,7 +407,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__inst
 
 <footer>
  <p><a href="https://gerardohmx.github.io/ErasTierra">Realizado</a> por <a href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a> es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener noreferrer">CC BY-NC-SA 4.0</a></p>
- <p class="mt-2">Propuesta de rediseño · HTML, CSS, JavaScript, Tailwind CSS y GSAP ScrollTrigger</p>
+ <p class="mt-2">Hecho con HTML, CSS, JavaScript, Tailwind CSS y GSAP ScrollTrigger</p>
 </footer>
 
 <p class="license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
@@ -607,16 +607,16 @@ $('#gtab').innerHTML = html;
 /* Ubicación actual: Eón › Era › Periodo */
 const chip = (lbl, name, extra) => { const c = col(name); return `<span class="k" style="--c:${c};--t:${ink(c)}">${lbl} ${esc(name)}${extra ? ` <small>${extra}</small>` : ''}</span>`; };
 let gcur = -1;
-const setRow = i => {
+const setRow = (i, quiet) => {
  if (i === gcur) return; gcur = i; const r = rows[i];
  const parts = [chip('Eón', r.eon.eon, short(r.eon))];
  if (r.era) parts.push(chip('Era', r.era.value, short(r.era)));
  if (r.per) parts.push(chip('Periodo', pname(r.per), short(r.per)));
  $('#crumb').innerHTML = parts.join('<span class="sep2" aria-hidden="true">›</span>');
  document.querySelectorAll('#gtab .cc').forEach(c => c.classList.toggle('on', c.dataset.eon === r.eon.eon || (r.era && c.dataset.era === r.era.value)));
- where('Escala · ' + (r.per ? pname(r.per) : r.era ? r.era.value : r.eon.eon));
+ if (!quiet) where('Escala · ' + (r.per ? pname(r.per) : r.era ? r.era.value : r.eon.eon));
 };
-setRow(0);
+setRow(0, true);
 const gObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setRow(+e.target.dataset.row); }), { rootMargin: '-40% 0px -55% 0px' });
 document.querySelectorAll('#gtab .inf').forEach(c => gObs.observe(c));
 
@@ -808,12 +808,6 @@ secs.forEach(id => navObs.observe($('#' + id)));
 /* ===== GSAP ===== */
 if (hasG) {
  gsap.to('#prog', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
- document.querySelectorAll('.ch').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 45%', onToggle: s => { if (s.isActive) { setTheme(el.dataset.g); where(el.dataset.t); } } }));
- ScrollTrigger.create({ trigger: '#hero', start: 'top top', end: 'bottom 40%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Inicio'); } } });
- ScrollTrigger.create({ trigger: '#vida', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('mes'); where('Evolución de la vida'); } } });
- ScrollTrigger.create({ trigger: '#escala', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Escala del tiempo geológico'); } } });
- ScrollTrigger.create({ trigger: '#fosiles', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('ceno'); where('Fósiles'); } } });
- if (document.body.classList.contains('fx-on')) ScrollTrigger.create({ trigger: '#efectos', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Efectos'); } } });
 
  if (!reduce) {
   /* Portada: capas parallax + título letra a letra */
@@ -840,7 +834,7 @@ if (hasG) {
   gsap.to(tr, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#mural', start: () => 'top ' + $('#nav').offsetHeight + 'px', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
 
   /* Pangea fijada */
-  ScrollTrigger.create({ trigger: '#pangea', start: 'top top', end: () => '+=' + innerHeight * P.length * .7, pin: '#pangea .stage', scrub: true, onUpdate: s => showP(Math.min(P.length - 1, Math.floor(s.progress * P.length))) });
+  ScrollTrigger.create({ trigger: '#pangea', start: 'top top', end: () => '+=' + innerHeight * P.length * .7, pin: '#pangea .stage', scrub: true, onUpdate: s => showP(Math.min(P.length - 1, Math.floor(s.progress * P.length)), !s.isActive) });
   document.querySelectorAll('#ptl button').forEach(b => b.onclick = () => { const st = ScrollTrigger.getAll().find(t => t.pin && t.trigger === $('#pangea')); if (st) scrollTo({ top: st.start + (st.end - st.start) * ((+b.dataset.pi + .5) / P.length), behavior: 'smooth' }); });
 
   if (window.__bookParallax) window.__bookParallax();
@@ -854,6 +848,15 @@ if (hasG) {
   /* Fósiles en cascada */
   ScrollTrigger.batch('.card', { start: 'top 90%', onEnter: b => gsap.from(b, { y: 50, opacity: 0, rotateX: -12, stagger: .08, duration: .7, ease: 'power3.out' }) });
  }
+
+ /* Época actual: va al final para contar el espacio que añaden el mural y Pangea al fijarse */
+ document.querySelectorAll('.ch').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 45%', onToggle: s => { if (s.isActive) { setTheme(el.dataset.g); where(el.dataset.t); } } }));
+ ScrollTrigger.create({ trigger: '#hero', start: -1, end: 'bottom 40%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Inicio'); } } });
+ ScrollTrigger.create({ trigger: '#vida', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('mes'); where('Evolución de la vida'); } } });
+ ScrollTrigger.create({ trigger: '#pangea', start: 'top 50%', end: 'top -2px', onToggle: s => { if (s.isActive) where('Pangea · ' + P[pCur].periodo); } });
+ ScrollTrigger.create({ trigger: '#escala', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Escala del tiempo geológico'); } } });
+ ScrollTrigger.create({ trigger: '#fosiles', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('ceno'); where('Fósiles'); } } });
+ if (document.body.classList.contains('fx-on')) ScrollTrigger.create({ trigger: '#efectos', start: 'top 50%', end: 'bottom 50%', onToggle: s => { if (s.isActive) { setTheme('cosmos'); where('Efectos'); } } });
 }
 if (!hasG || reduce) {
  $('#mural').style.overflowX = 'auto';
@@ -861,5 +864,7 @@ if (!hasG || reduce) {
 }
 }
 </script>
+<!-- Promoción de Lienzo Web y botón «Opinar» (a la derecha: a la izquierda está la píldora de época) -->
+<script src="https://gerardohmx.github.io/lienzo-web/widget/v1.js" data-theme="glass" data-position="bottom-left" data-feedback="on" defer></script>
 </body>
 </html>
