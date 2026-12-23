@@ -50,12 +50,10 @@ body:not(.fx-on) .fx-only{display:none!important}
 #shareMenu svg{width:18px;height:18px;flex:none;color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:999px;background:#16161c;border:1px solid #ffffff22;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
-/* Licencia vertical, igual que en la versión anterior */
+/* Crédito vertical, igual que en la versión anterior */
 .license{color:#fff;font:0.85rem Arial,sans-serif;text-align:center;display:flex;justify-content:center;align-items:center;gap:5px;transform:rotate(90deg);position:fixed;top:50%;right:0;width:40px;z-index:45;white-space:nowrap;margin:0;text-shadow:0 1px 4px #000c}
 .license,.license *{min-width:auto}
 .license a{color:#fff;text-decoration:none;white-space:nowrap}
-.license img{height:22px;width:22px;max-width:none;display:inline-block;margin-left:3px;vertical-align:text-bottom}
-.license a[rel~=license]{display:inline-flex}
 /* NAV */
 #nav{position:fixed;inset:0 0 auto 0;z-index:50;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid #ffffff14}
 #nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -406,15 +404,14 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__inst
 </section>
 
 <footer>
- <p><a href="https://gerardohmx.github.io/ErasTierra">Realizado</a> por <a href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a> es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license noopener noreferrer">CC BY-NC-SA 4.0</a></p>
+ <p><a href="https://gerardohmx.github.io/ErasTierra">Realizado</a> por <a href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a></p>
  <p class="mt-2">Hecho con HTML, CSS, JavaScript, Tailwind CSS y GSAP ScrollTrigger</p>
 </footer>
 
-<p class="license" xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
- <a property="dct:title" rel="cc:attributionURL" href="https://gerardohmx.github.io/ErasTierra">Realizado</a>
+<p class="license">
+ <a href="https://gerardohmx.github.io/ErasTierra">Realizado</a>
  por
- <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a>
- es bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1" alt="CC"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1" alt="BY"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg?ref=chooser-v1" alt="NC"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg?ref=chooser-v1" alt="SA"></a>
+ <a href="https://github.com/GerardoHMX">Gerardo Huizar Castro</a>
 </p>
 
 <div id="toast" role="status" aria-live="polite"></div>
